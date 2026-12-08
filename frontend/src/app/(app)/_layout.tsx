@@ -12,6 +12,7 @@ import { SubscriptionBanner } from '@/components/SubscriptionBanner';
 import { FloorAnnouncer } from '@/features/ops/FloorAnnouncer';
 import { MenuScanBanner } from '@/features/catalog/scan/MenuScanBanner';
 import { useSubscription } from '@/store/subscription';
+import { ALERT_VOICE_REFRESH_MS, useAlertVoice } from '@/store/alertVoice';
 import { rememberReturnPath } from '@/lib/returnTo';
 import { t } from '@/i18n';
 
@@ -44,11 +45,15 @@ export default function AppLayout() {
     const checkSubscription = () => void useSubscription.getState().refresh().catch(() => {});
     checkSubscription();
     const subscriptionTimer = setInterval(checkSubscription, 30 * 60_000);
+    // The voice alerts' voice is set by Tallyko for every restaurant: a new one reaches open devices within minutes
+    void useAlertVoice.getState().refresh();
+    const voiceTimer = setInterval(() => void useAlertVoice.getState().refresh(), ALERT_VOICE_REFRESH_MS);
     return () => {
       stopSync();
       clearInterval(badgeTimer);
       clearInterval(accessTimer);
       clearInterval(subscriptionTimer);
+      clearInterval(voiceTimer);
     };
   }, [status, tenantId, isPlatform]);
 

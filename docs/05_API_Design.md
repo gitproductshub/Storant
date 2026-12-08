@@ -26,6 +26,7 @@ Some conflicts carry their own `code` and `details`, so the app can explain them
 | `PAY_BLOCKED_ITEMS` | 409 | First payment on a bill whose kitchen food isn't served / ready yet (pay rules) | `level`, `order_type`, `unsent`, `cooking`, `ready`, `blocking` (quantities) |
 | `BILL_CLOSED` | 409 | Paying or changing a bill that is paid, cancelled or merged ("This bill is paid. Start a new order.") | `status` |
 | `BILL_PART_PAID` | 409 | Adding items to a bill that already has a payment | — |
+| `MENU_PDF_OFF` | 403 | Uploading a PDF menu (`POST /ai/menu/jobs`) when the super admin hasn't turned on `menu_pdf` for the business | — |
 
 | Status | Meaning for the app |
 |---|---|
@@ -61,7 +62,8 @@ Breaking changes go to a new path version (`/api/v2/…`); existing `/api/v1` sh
 | `ai` | `POST /ai/menu/extract` (menu photos → items), legacy `POST /ai/upload-menu` |
 | `subscription` (owner, works while locked) | `GET /subscription`, `POST /subscription/quote`, `POST /subscription/requests` ("I've paid" claim) |
 | `owner` (owner only) | `GET /owner/watch`, `/owner/watch/events`, `GET/POST /owner/requests` |
-| `platform` (super admin; writes need `super_admin`) | `/platform/me`, `/overview`, `/businesses[/{id}]` (+ `reset-owner-password`, `subscriptions`, `quote`, `demo`, `development`, `sessions`, `sign-out`, `orders`, `orders/archive`, `orders/unarchive`, `orders/delete`), `/plans`, `/subscription-offers`, `/subscription-requests/{id}/approve\|reject`, `/sessions/{id}/revoke`, `/settings`, `/jobs`, `/jobs/subscription-check`, `/owner-requests/{id}/resolve`, `/tax/presets[/{key}/rates]`, `/audit` |
+| `platform` (super admin; writes need `super_admin`) | `/platform/me`, `/overview`, `/businesses[/{id}]` (+ `reset-owner-password`, `subscriptions`, `quote`, `demo`, `development`, `sessions`, `sign-out`, `orders`, `orders/archive`, `orders/unarchive`, `orders/delete`), `/plans`, `/subscription-offers`, `/subscription-requests/{id}/approve\|reject`, `/sessions/{id}/revoke`, `/settings`, `/jobs`, `/jobs/subscription-check`, `/owner-requests/{id}/resolve`, `/tax/presets[/{key}/rates]`, `/voices[/{id}]` (+ `preview`, `live`, `rollback`; alert voice for every restaurant), `/audit` |
+| `voice` | `GET /voice` (any signed-in business user: which voice speaks the alerts, `engine` `server` / `device`), `POST /voice/speak` (`audio/wav` of one alert line in the live voice; 409 `VOICE_DEVICE`, 503 when the voice service is down) |
 | `public` (no login) | `GET /public/{tenant}/menu?channel=QR\|ONLINE`, `GET /public/{tenant}/tables/{table}`, `POST /public/{tenant}/orders`, `POST /public/{tenant}/orders/{order}/payment-claim`, `GET /public/{tenant}/orders/{order}` |
 | `integrations` | `POST /integrations/{channel}/orders/{tenant}` (HMAC-signed aggregator webhook) |
 | — | `GET /health` (database + Redis), outside `/api/v1` |

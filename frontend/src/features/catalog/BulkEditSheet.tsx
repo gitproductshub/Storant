@@ -34,9 +34,11 @@ const TITLES: Record<BulkKind, string> = {
   get restore() { return tr('catalog.BulkEditSheet.bring_back_to_the_menu'); },
 };
 
-interface Failure { product: Product; error: string }
+interface Failure { product: Product; error: string; /** Not tried: the owner pressed Stop */ stopped?: boolean }
 
-const BULK_CHUNK = 250;
+// Small parts: a small server answers each in a second or two, the progress moves, and Stop takes effect quickly
+// (it lets the part being saved finish, so a price change is never half-known and applied twice on Retry).
+const BULK_CHUNK = 25;
 
 export function BulkEditSheet({ kind, products, categories, channels, symbol, onClose, onSaved, onDone }: {
   kind: BulkKind;
@@ -60,6 +62,7 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
   const [failures, setFailures] = useState<Failure[]>([]);
   const [targets, setTargets] = useState<Product[]>(products);
   const stop = useRef({ cancelled: false });
+  const [stopping, setStopping] = useState(false);
 
   // Price form
   const [mode, setMode] = useState<PriceOp['mode']>('percent');
@@ -139,6 +142,7 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
       return;
     }
     stop.current = { cancelled: false };
+    setStopping(false);
     setTargets(list);
     setPhase('running');
 
@@ -175,7 +179,7 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
     // 1. The bulk endpoint, a chunk at a time (one transaction each)
     for (const part of body ? chunk(bulkRows, BULK_CHUNK) : []) {
       if (stop.current.cancelled) {
-        part.forEach((x) => failed.push({ product: x.p, error: tr('catalog.BulkEditSheet.stopped') }));
+        part.forEach((x) => failed.push({ product: x.p, error: tr('catalog.BulkEditSheet.stopped'), stopped: true }));
       } else {
         try {
           const r = await catalogApi.bulkProducts({ ...body!, product_ids: part.map((x) => x.p.id) });
@@ -216,6 +220,8 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
     if (!failures.length) toast.success(`${plural(okCount, 'item')} ${verb}`);
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Everything left over was stopped by the owner (nothing went wrong): say so, and offer to carry on
+  const onlyStopped = failures.length > 0 && failures.every((f) => f.stopped);
   const n = products.length;
   const applyLabel = kind === 'remove' ? `Remove ${plural(n, 'item')}` : kind === 'restore' ? `Bring back ${plural(n, 'item')}` : `Apply to ${plural(n, 'item')}`;
   const formFooter = (
@@ -230,14 +236,32 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
   );
   const runningFooter = (
     <View style={styles.footer}>
-      <Text variant="small" tone="muted" style={{ flex: 1 }}>{tr('catalog.BulkEditSheet.saving_done_of_total', { done: progress.done, total: progress.total })}</Text>
-      <Button title={tr('catalog.BulkEditSheet.stop')} variant="outline" onPress={() => { stop.current.cancelled = true; }} />
+      <Text variant="small" tone="muted" style={{ flex: 1 }} accessibilityLiveRegion="polite">
+        {stopping
+          ? tr('catalog.BulkEditSheet.stopping_note', { n: Math.min(BULK_CHUNK, progress.total - progress.done) })
+          : tr('catalog.BulkEditSheet.saving_done_of_total', { done: progress.done, total: progress.total })}
+      </Text>
+      <Button
+        title={stopping ? tr('catalog.BulkEditSheet.stopping') : tr('catalog.BulkEditSheet.stop')}
+        variant="outline"
+        loading={stopping}
+        disabled={stopping}
+        onPress={() => { stop.current.cancelled = true; setStopping(true); }}
+        testID="bulk-stop"
+      />
     </View>
   );
   const resultFooter = (
     <View style={styles.footer}>
       <View style={{ flex: 1 }} />
-      {failures.length ? <Button title={tr('catalog.BulkEditSheet.retry_length_failed', { length: failures.length })} icon="refresh" variant="outline" onPress={() => void run(failures.map((f) => f.product))} /> : null}
+      {failures.length ? (
+        <Button
+          title={onlyStopped ? tr('catalog.BulkEditSheet.continue_length', { length: failures.length }) : tr('catalog.BulkEditSheet.retry_length_failed', { length: failures.length })}
+          icon={onlyStopped ? 'play-outline' : 'refresh'}
+          variant="outline"
+          onPress={() => void run(failures.map((f) => f.product))}
+        />
+      ) : null}
       <Button title={tr('common.done')} icon="checkmark" onPress={onClose} />
     </View>
   );
@@ -321,7 +345,7 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
         <View style={{ gap: 14 }}>
           <View style={{ gap: 8 }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: progress.total, now: progress.done }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text variant="bodyStrong">{phase === 'running' ? tr('catalog.BulkEditSheet.saving') : resultLine(okCount, failures.length, verb)}</Text>
+              <Text variant="bodyStrong">{phase === 'running' ? tr('catalog.BulkEditSheet.saving') : onlyStopped ? tr('catalog.BulkEditSheet.stopped_summary', { ok: okCount, n: failures.length }) : resultLine(okCount, failures.length, verb)}</Text>
               <Text variant="small" tone="muted" style={styles.num}>{progress.done} / {progress.total}</Text>
             </View>
             <View style={[styles.track, { backgroundColor: colors.surfaceSunken }]}>
@@ -330,11 +354,11 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
           </View>
           {phase === 'result' && failures.length ? (
             <View style={{ gap: 8 }}>
-              <Text variant="smallStrong" tone="danger">{tr('catalog.BulkEditSheet.not_saved_length', { length: failures.length })}</Text>
+              <Text variant="smallStrong" tone={onlyStopped ? 'muted' : 'danger'}>{onlyStopped ? tr('catalog.BulkEditSheet.not_done_length', { length: failures.length }) : tr('catalog.BulkEditSheet.not_saved_length', { length: failures.length })}</Text>
               <ScrollView style={[styles.failures, { borderColor: colors.border }]} nestedScrollEnabled>
                 {failures.map((f) => (
                   <View key={f.product.id} style={[styles.previewRow, { borderBottomColor: colors.divider }]}>
-                    <Ionicons name="alert-circle" size={16} color={colors.danger} />
+                    <Ionicons name={f.stopped ? 'pause-circle' : 'alert-circle'} size={16} color={f.stopped ? colors.textSubtle : colors.danger} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text variant="small" numberOfLines={1}>{f.product.name}</Text>
                       <Text variant="caption" tone="subtle" numberOfLines={2}>{f.error}</Text>
@@ -342,7 +366,7 @@ export function BulkEditSheet({ kind, products, categories, channels, symbol, on
                   </View>
                 ))}
               </ScrollView>
-              <Text variant="small" tone="subtle">{tr('catalog.BulkEditSheet.the_rest_were_saved_check_your_connection')}</Text>
+              <Text variant="small" tone="subtle">{onlyStopped ? tr('catalog.BulkEditSheet.stopped_note') : tr('catalog.BulkEditSheet.the_rest_were_saved_check_your_connection')}</Text>
             </View>
           ) : null}
           {phase === 'result' && !failures.length ? (

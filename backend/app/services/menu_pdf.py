@@ -27,6 +27,10 @@ MAX_PDF_PAGES = 100
 MIN_TEXT_LETTERS = 12
 # Scanned pages are rendered so the longest side is about this many pixels (OCR sweet spot)
 RENDER_LONG_SIDE = 1800
+# Top and bottom strip of a page where running headers / footers sit ("Hotel X • Page 3 of 10")
+EDGE_BAND = 0.12
+
+PageText = Tuple[List[list], float, float, int]  # (text boxes, page width, page height, junk runs)
 
 
 class MenuPdfError(ValueError):
@@ -146,6 +150,57 @@ def _text_boxes(page) -> Tuple[List[list], float, int]:
     return results, width, junk
 
 
+def _page_text(pdf, index: int) -> PageText:
+    page = pdf[index]
+    try:
+        boxes, width, junk = _text_boxes(page)
+        return boxes, width, page.get_size()[1], junk
+    finally:
+        page.close()
+
+
+def _edge_key(box: list, height: float) -> Optional[str]:
+    """For text in the top / bottom strip of a page: the text with numbers blanked ("bot:hotelxpage#of#")."""
+    y = (box[0][0][1] + box[0][2][1]) / 2
+    if EDGE_BAND * height < y < (1 - EDGE_BAND) * height:
+        return None
+    key = re.sub(r"[^a-z#]+", "", re.sub(r"\d+", "#", box[1].lower()))
+    if sum(c.isalpha() for c in key) < 3:
+        return None  # a bare price ("209.00") near the bottom of a page is a dish's price, not a footer
+    if menu_ocr._PAGE_RE.search(box[1]) is None and re.fullmatch(r"[a-z]*#[a-z#]*", key) and len(key) <= 6:
+        return None  # "Rs 209", "209/-": still a price
+    return ("top:" if y <= EDGE_BAND * height else "bot:") + key
+
+
+def running_lines(texts: Dict[int, PageText]) -> set:
+    """Headers and footers repeated across pages (hotel name, "Page 3 of 10", "Prices in ₹, GST extra"): they frame
+    the menu and must not turn into dishes or categories. Returns their ``_edge_key``s."""
+    total = len(texts)
+    if total < 2:
+        return set()
+    pages: Dict[str, set] = {}
+    sample: Dict[str, str] = {}
+    for index, (boxes, _width, height, _junk) in texts.items():
+        for box in boxes:
+            key = _edge_key(box, height)
+            if key:
+                pages.setdefault(key, set()).add(index)
+                sample.setdefault(key, box[1])
+    out = set()
+    for key, found in pages.items():
+        n = len(found)
+        if n < 2 or n < 0.4 * total:
+            continue
+        words = re.findall(r"[a-z]+", sample[key].lower())
+        if words and all(w in menu_ocr.VARIANT_LABELS or w in menu_ocr.HEADER_WORDS for w in words):
+            continue  # a "Half  Full" / "Item  Price" header at the top of every page is still needed
+        # A heading at the top of two pages may be a section that continues; numbers, the footer or 3+ pages say
+        # it's a running header.
+        if "#" in key or key.startswith("bot:") or n >= 3:
+            out.add(key)
+    return out
+
+
 def _render(page) -> Image.Image:
     width, height = page.get_size()
     scale = max(0.5, min(RENDER_LONG_SIDE / max(width, height, 1), 4.0))
@@ -205,22 +260,29 @@ def _with_ocr(text_boxes: List[list], img: Image.Image, page_width: float) -> Li
     return text_boxes + extra
 
 
-def read_page(pdf, index: int) -> Tuple[Dict[str, Any], str]:
+def read_page(
+    pdf, index: int, text: Optional[PageText] = None, running: Optional[set] = None
+) -> Tuple[Dict[str, Any], str]:
     """Parse one page. Returns ``(parse_menu result, "text" | "ocr")``.
 
     Text pages are read from the file. When prices are missing or some text can't be read, the page is also
     read with OCR and the two are combined; the combined result is used if it finds more prices.
+    ``text``: the page's text if already read; ``running``: repeated headers / footers to leave out.
     """
+    if text is None:
+        text = _page_text(pdf, index)
+    boxes, width, height, junk = text
+    if running:
+        boxes = [b for b in boxes if _edge_key(b, height) not in running]
     page = pdf[index]
     try:
-        boxes, width, junk = _text_boxes(page)
         letters = sum(sum(1 for c in b[1] if c.isalpha()) for b in boxes)
         if letters >= MIN_TEXT_LETTERS:
-            result = menu_ocr.parse_menu(boxes, width)
+            result = menu_ocr.parse_menu(boxes, width, exact=True)
             if not _needs_ocr(result, junk):
                 return result, "text"
             img = menu_ocr.preprocess_image(_render(page))
-            mixed = menu_ocr.parse_menu(_with_ocr(boxes, img, width), width)
+            mixed = menu_ocr.parse_menu(_with_ocr(boxes, img, width), width, exact=True)
             if _priced(mixed) > _priced(result):
                 return mixed, "ocr"
             return result, "text"
@@ -242,6 +304,14 @@ def iter_pages(
     pdf = open_pdf(data)
     try:
         total = len(pdf)
+        # The text of every page first (fast): headers / footers repeated across pages are found and left out.
+        texts: Dict[int, PageText] = {}
+        for index in range(total):
+            try:
+                texts[index] = _page_text(pdf, index)
+            except Exception:
+                logger.exception(f"[AI] Could not read the text of PDF page {index + 1}")
+        running = running_lines(texts)
         for index in range(total):
             if should_stop and should_stop():
                 return
@@ -249,7 +319,7 @@ def iter_pages(
                 yield index + 1, total, earlier[index + 1][0], "earlier"
                 continue
             try:
-                result, mode = read_page(pdf, index)
+                result, mode = read_page(pdf, index, texts.get(index), running)
             except Exception:
                 logger.exception(f"[AI] Could not read PDF page {index + 1}")
                 result, mode = {"items": [], "categories": [], "lines": [], "warnings": ["This page could not be read."]}, "error"
@@ -274,6 +344,9 @@ def merge_pages(results: List[Dict[str, Any]]) -> Dict[str, Any]:
                 carried = item["category"]
                 break
         fixed.append({**res, "items": items})
+    if any(res["items"] for res in fixed):
+        # A cover page, an "about us" or a photo page has no dishes: nothing to warn about when other pages do
+        fixed = [res if res["items"] else {**res, "warnings": []} for res in fixed]
     merged = menu_ocr.merge_results(fixed)
     merged["warnings"] = [w.replace("Image ", "Page ", 1) if w.startswith("Image ") else w for w in merged["warnings"]]
     return merged

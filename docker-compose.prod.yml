@@ -64,6 +64,9 @@ services:
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-no-reply@storant.local}
       SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Storant}
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://${DOMAIN:-localhost}}
+      # Spoken alerts in the voice the super admin set live (Piper TTS service); empty = devices use their own voice
+      TTS_URL: ${TTS_URL:-http://tts:5000}
+      VOICE_DIR: /data/voices
     depends_on:
       db:
         condition: service_healthy
@@ -71,6 +74,16 @@ services:
         condition: service_healthy
     volumes:
       - api_logs:/app/TraceNestLogs
+      - alert_voices:/data/voices
+    logging: *logging
+
+  tts:
+    # Piper text-to-speech for the Hindi kitchen/floor alerts. Internal only; reads the uploaded voices read-only.
+    build:
+      context: ./tts
+    restart: always
+    volumes:
+      - alert_voices:/voices:ro
     logging: *logging
 
   web:
@@ -97,5 +110,6 @@ volumes:
   pg_data:
   redis_data:
   api_logs:
+  alert_voices:
   caddy_data:
   caddy_config:

@@ -374,7 +374,7 @@ def test_output_shape_and_lines():
     result = parse_menu([box("STARTERS", 50, 40), box("Paneer Tikka", 50, 100), box("240", 500, 100)], 800)
     assert set(result) == {"items", "categories", "lines", "warnings"}
     assert result["lines"] == ["STARTERS", "Paneer Tikka 240"]
-    assert set(result["items"][0]) == {"name", "price", "category", "variants", "confidence"}
+    assert set(result["items"][0]) == {"name", "price", "category", "variants", "confidence", "is_veg", "mark"}
 
 
 @pytest.mark.parametrize("ocr", [None, []])
@@ -462,3 +462,176 @@ def test_description_lines_under_a_dish_are_not_dishes():
         box("Served with sweet, farsan and chaas", 50, 212, h=22),
     ], 800)
     assert {(i["name"], i["price"]) for i in result["items"]} == {("Punjabi Thali", 229.0), ("Gujarati Thali", 199.0)}
+
+
+@pytest.mark.parametrize("footer", ["Page 1 of 10", "Hotel Shahi Darbar • Page 2 of 10", "Pg. 3", "- 4 -"])
+def test_page_numbers_are_not_dishes(footer):
+    result = parse_menu([
+        box("STARTERS", 50, 20, h=40),
+        box("Paneer Tikka", 50, 80),
+        box("240", 500, 80),
+        box("Crispy Corn", 50, 120),
+        box("150", 500, 120),
+        box(footer, 200, 700, h=20),
+    ], 800)
+    assert {(i["name"], i["price"]) for i in result["items"]} == {("Paneer Tikka", 240.0), ("Crispy Corn", 150.0)}
+
+
+def test_veg_and_non_veg_marks_follow_the_menus_legend():
+    result = parse_menu([
+        box("STARTERS", 50, 20, h=40),
+        box("● Paneer Tikka", 50, 80),
+        box("₹ 280", 500, 80),
+        box("▲ Chicken Tikka", 50, 120),
+        box("₹ 320", 500, 120),
+        box("All prices in INR. Veg ● Non-Veg ▲", 100, 700, h=20),
+    ], 800)
+    items = items_by_name(result)
+    assert set(items) == {"Paneer Tikka", "Chicken Tikka"}  # the mark is not part of the name
+    assert items["Paneer Tikka"]["is_veg"] is True
+    assert items["Chicken Tikka"]["is_veg"] is False
+
+
+def test_a_legend_can_give_any_symbol_its_meaning():
+    result = parse_menu([
+        box("MAINS", 50, 20, h=40),
+        box("■ Dal Makhani", 50, 80),
+        box("220", 500, 80),
+        box("◆ Butter Chicken", 50, 120),
+        box("380", 500, 120),
+        box("■ Veg   ◆ Non-veg", 100, 700, h=20),
+    ], 800)
+    items = items_by_name(result)
+    assert items["Dal Makhani"]["is_veg"] is True
+    assert items["Butter Chicken"]["is_veg"] is False
+
+
+def test_plain_bullets_alone_say_nothing_about_veg():
+    result = parse_menu([
+        box("MAINS", 50, 20, h=40),
+        box("● Dal Makhani", 50, 80),
+        box("220", 500, 80),
+        box("● Butter Chicken", 50, 120),
+        box("380", 500, 120),
+    ], 800)
+    assert [i["is_veg"] for i in result["items"]] == [None, None]
+    assert {i["name"] for i in result["items"]} == {"Dal Makhani", "Butter Chicken"}
+
+
+def test_option_prices_on_the_line_below_become_variants():
+    result = parse_menu([
+        box("TANDOOR", 50, 20, h=40),
+        box("Tandoori Chicken (Half / Full)", 50, 80),
+        box("₹ 340", 500, 80),
+        box("Whole chicken on bone, charcoal grilled — Half 340 / Full 620", 50, 112, h=22),
+        box("Hot & Sour Soup (Veg / Chicken)", 50, 150),
+        box("₹ 130", 500, 150),
+        box("Peppery & tangy — Veg 130 / Chicken 160", 50, 182, h=22),
+        box("Curd Rice / Raita", 50, 220),
+        box("₹ 90", 500, 220),
+        box("Boondi / Mix veg / Pineapple raita — from ₹90", 50, 252, h=22),
+    ], 800)
+    items = items_by_name(result)
+    assert set(items) == {"Tandoori Chicken", "Hot & Sour Soup", "Curd Rice / Raita"}
+    assert items["Tandoori Chicken"]["variants"] == [{"name": "Half", "price": 340.0}, {"name": "Full", "price": 620.0}]
+    assert items["Hot & Sour Soup"]["variants"] == [{"name": "Veg", "price": 130.0}, {"name": "Chicken", "price": 160.0}]
+    assert items["Curd Rice / Raita"]["price"] == 90.0
+
+
+def test_add_on_price_table_gives_each_dish_its_options():
+    """South Indian table: column titles (one printed over two lines), "+20" = the dish's own price + 20, "-" = not offered."""
+    boxes = [
+        box("South Indian", 200, 20, h=45),
+        box("( ADD MULTIPLE OPTIONS)", 180, 72),
+        box("AMUL", 620, 105), box("REGULAR", 380, 120), box("BUTTER", 500, 120), box("PODI", 720, 120), box("GHEE", 620, 135),
+        box("Medu Vada", 50, 180), box("109", 415, 180), box("-", 538, 180), box("-", 643, 180), box("+40", 728, 180),
+    ]
+    for k, (name, base) in enumerate([("Plain Dosa", 124), ("Paper Dosa", 139), ("Masala Dosa", 149), ("Mysore Dosa", 139), ("Rava Dosa", 159)]):
+        y = 220 + 40 * k
+        boxes += [box(name, 50, y), box(str(base), 415, y), box("+20", 523, y), box("+30", 628, y), box("+40", 728, y)]
+    result = parse_menu(boxes, 800)
+    items = items_by_name(result)
+    assert set(items) == {"Medu Vada", "Plain Dosa", "Paper Dosa", "Masala Dosa", "Mysore Dosa", "Rava Dosa"}
+    assert {i["category"] for i in result["items"]} == {"South Indian"}
+    assert items["Plain Dosa"]["variants"] == [
+        {"name": "Regular", "price": 124.0}, {"name": "Butter", "price": 144.0},
+        {"name": "Amul Ghee", "price": 154.0}, {"name": "Podi", "price": 164.0},
+    ]
+    assert items["Medu Vada"]["variants"] == [{"name": "Regular", "price": 109.0}, {"name": "Podi", "price": 149.0}]
+
+
+def test_block_beside_dishes_under_a_wide_section_is_kept_apart():
+    """Designed page: a section across the page, then "Raita & Papad" beside "Terms & Conditions"."""
+    result = parse_menu([
+        box("Momos", 50, 20, h=45),
+        box("Fried Momos", 50, 80), box("99", 400, 80),
+        box("Cheese Momos", 50, 120), box("129", 400, 120),
+        box("Farali Special", 420, 200, h=45),
+        box("Sabudana Vada", 400, 260), box("89", 700, 260),
+        box("French Fries", 400, 300), box("119", 700, 300),
+        box("Raita & Papad", 50, 400, h=45),
+        box("TERMS & CONDITION", 480, 400, w=270, h=45),
+        box("Roasted Papad", 50, 460), box("26", 380, 460),
+        box("1. Order Will Be Served After 30 Min.", 480, 465, w=300, h=20),
+        box("Fry Papad", 50, 500), box("39", 380, 500),
+        box("2. Order Will Not Be Cancelled.", 490, 505, w=260, h=20),
+        box("Masala Papad", 50, 540), box("49", 380, 540),
+        box("FACILITIES", 520, 560),
+        box("Large Parking & Lift Available", 480, 600, w=280, h=20),
+        box("Get To Gather", 520, 640, w=200, h=20),
+    ], 800)
+    items = items_by_name(result)
+    assert set(items) == {"Fried Momos", "Cheese Momos", "Sabudana Vada", "French Fries", "Roasted Papad", "Fry Papad", "Masala Papad"}
+    assert items["Roasted Papad"]["category"] == "Raita & Papad"
+    assert items["Fry Papad"]["price"] == 39.0
+
+
+def test_dish_names_printed_over_two_lines_are_one_dish():
+    result = parse_menu([
+        box("BURGER", 50, 20, h=40),
+        box("Make Any Burger Combo Add", 50, 80), box("(Fries + Cold Drink)", 50, 112), box("99", 500, 112),
+        box("Classic Brownie With", 50, 160), box("144", 500, 160), box("Vanilla Ice Cream", 50, 192),
+        box("Matka Biryani Parcel", 50, 240), box("50", 500, 240), box("(Extra)", 50, 272),
+        box("Veg Burger", 50, 320), box("129", 500, 320),
+    ], 800)
+    assert [(i["name"], i["price"]) for i in result["items"]] == [
+        ("Make Any Burger Combo Add (Fries + Cold Drink)", 99.0),
+        ("Classic Brownie With Vanilla Ice Cream", 144.0),
+        ("Matka Biryani Parcel (Extra)", 50.0),
+        ("Veg Burger", 129.0),
+    ]
+
+
+def test_choices_under_a_thali_are_its_options():
+    result = parse_menu([
+        box("CHUR-CHUR NAAN THALI", 200, 20, h=36),
+        box("(2 Chur-Chur Naan Of Your Choice, Chole Chana,", 150, 70, w=450),
+        box("Sahi Paneer, Bundi Raita, Onion, Pickles)", 170, 105, w=400),
+        box("Aloo", 200, 150), box("264.00", 300, 150), box("Onion", 405, 150), box("279.00", 500, 150),
+        box("Paneer", 200, 190), box("289.00", 300, 190), box("Cheese", 405, 190), box("329.00", 500, 190),
+    ], 800)
+    assert len(result["items"]) == 1
+    thali = result["items"][0]
+    assert thali["name"] == "Chur-Chur Naan Thali"
+    assert [(v["name"], v["price"]) for v in thali["variants"]] == [("Aloo", 264.0), ("Onion", 279.0), ("Paneer", 289.0), ("Cheese", 329.0)]
+
+
+def test_pdf_sub_headings_notes_and_taglines_are_not_dishes():
+    result = parse_menu([
+        box("Sizzler & Pasta", 120, 20, h=40),
+        box("Sizzler Serves 4*", 140, 75),
+        box("Veg. Sizzler", 50, 115), box("469.00", 500, 115),
+        box("Italian Sizzler", 50, 150), box("499.00", 500, 150),
+        box("Garlic Bread (4 Pc)", 50, 185),
+        box("Cheese Garlic Bread", 50, 220), box("159.00", 500, 220),
+        box("Mexican Garlic Bread", 50, 255), box("164.00", 500, 255),
+        box("Burger", 50, 320, h=45),
+        box("Kick Your Good Time With Burger", 50, 375),
+        box("Hangover Burger", 50, 410), box("129.00", 500, 410),
+        box("Big Boss Burger", 50, 445), box("159.00", 500, 445),
+    ], 800, exact=True)
+    items = items_by_name(result)
+    assert set(items) == {"Veg. Sizzler", "Italian Sizzler", "Cheese Garlic Bread", "Mexican Garlic Bread", "Hangover Burger", "Big Boss Burger"}
+    assert items["Veg. Sizzler"]["category"] == "Sizzler & Pasta"
+    assert items["Hangover Burger"]["category"] == "Burger"
+    assert not result["warnings"]

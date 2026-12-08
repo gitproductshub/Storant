@@ -1,6 +1,8 @@
 /**
  * A small card on every screen while a menu scan runs in the background (scanStore.ts): progress, then
  * "Your menu is ready · Review & add", or why it stopped with Retry. Hidden on the scan screen itself.
+ * X closes it: a scan still reading carries on (the card returns when it's done); a read menu stays ready to
+ * review from Menu → Scan menu; a failed scan is dropped.
  */
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -11,7 +13,7 @@ import { useLayout, useTheme } from '@/theme/ThemeProvider';
 import { errorMessage } from '@/api/client';
 import { can, useAuth, useRole } from '@/store/auth';
 import { t } from '@/i18n';
-import { cancelMenuScan, clearMenuScan, restoreMenuScan, retryMenuScan, scanStage, useMenuScan } from './scanStore';
+import { cancelMenuScan, clearMenuScan, hideMenuScanBanner, restoreMenuScan, retryMenuScan, scanStage, useMenuScan } from './scanStore';
 
 export const SCAN_ROUTE = '/menu/scan';
 
@@ -27,7 +29,8 @@ export function MenuScanBanner() {
 
   const pathname = usePathname();
   const phase = useMenuScan((s) => s.phase);
-  if (!allowed || phase === 'idle' || pathname.startsWith(SCAN_ROUTE)) return null;
+  const hidden = useMenuScan((s) => s.hidden);
+  if (!allowed || phase === 'idle' || hidden || pathname.startsWith(SCAN_ROUTE)) return null;
   return <Banner />;
 }
 
@@ -66,9 +69,14 @@ function Banner() {
             <Text variant="smallStrong" numberOfLines={1}>{title}</Text>
             <Text variant="small" tone="muted" numberOfLines={2}>{detail}</Text>
           </View>
-          {phase === 'failed' ? (
-            <IconButton icon="close" size="sm" variant="secondary" accessibilityLabel={t('catalog.scan_bg.dismiss')} onPress={clearMenuScan} />
-          ) : null}
+          <IconButton
+            icon="close"
+            size="sm"
+            variant="ghost"
+            accessibilityLabel={phase === 'failed' ? t('catalog.scan_bg.dismiss') : t('catalog.scan_bg.hide')}
+            onPress={phase === 'failed' ? clearMenuScan : hideMenuScanBanner}
+            testID="menu-scan-banner-close"
+          />
         </View>
         {progress != null ? (
           <View style={[styles.bar, { backgroundColor: colors.surfaceSunken }]}>

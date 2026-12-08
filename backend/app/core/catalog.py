@@ -82,6 +82,9 @@ FEATURES: dict[str, str] = {
     "reports": "Sales reports",
     "advanced_reports": "Staff, item & wastage reports, exports",
     "menu_ocr": "Menu from a photo",
+    # Off unless the super admin turns it on for a business (override) or adds it to a plan: a long PDF keeps the
+    # small server busy for minutes. Without it the business reads its menu from photos.
+    "menu_pdf": "Menu from a PDF file",
     "integrations": "Webhooks & integrations",
     "audit_log": "Audit log",
     # Home dashboard extras (the basic dashboard is on every plan and has no key; see app.services.dashboard)
@@ -89,6 +92,8 @@ FEATURES: dict[str, str] = {
     "dashboard_live": "Dashboard live monitor: table waiting times and kitchen delays",
 }
 ALL_FEATURES = frozenset(FEATURES)
+# Features no default plan includes: the super admin turns them on per business (Businesses → Plan & features)
+OPT_IN_FEATURES = frozenset({"menu_pdf"})
 
 # Where a feature is listed in the plan editor, the per-business overrides and the owner's Modules screen.
 # Anything not listed here is a "modules" feature.
@@ -138,7 +143,7 @@ DEFAULT_PLANS: list[dict] = [
      "limits": {"max_staff": 15, "max_products": 3000, "max_locations": 1}},
     {"key": "pro", "name": "Pro", "description": "Large restaurants, chains and cloud kitchens: everything.",
      "price_monthly": 0, "sort_order": 3,
-     "features": sorted(ALL_FEATURES),
+     "features": sorted(ALL_FEATURES - OPT_IN_FEATURES),
      "limits": {"max_staff": None, "max_products": None, "max_locations": None}},
 ]
 DEFAULT_PLAN_KEY = "pro"  # free for now: new businesses get everything; the super admin can restrict

@@ -47,6 +47,9 @@ Platform tokens carry no tenant: every business API (`/orders`, `/catalog`, …)
 - **GST library**:
   - platform tax presets with dated rate versions;
   - publishing a version schedules it for every business class that follows the preset.
+- **Voice alerts**: the voice that speaks the Hindi kitchen / floor alerts in every restaurant. Upload a free Piper voice,
+  listen, set its speed, make it live for all restaurants at once, roll back, or go back to each device's own voice. See
+  [021](./021_Alert_Voice.md).
 - **Audit**: every platform action, with who did it and when.
 
 ## Subscriptions, demo, development access, devices
@@ -78,6 +81,7 @@ All under `/api/v1/platform`:
 - `/businesses/{id}/demo|development|sessions|sign-out|quote`, `/sessions/{id}/revoke`;
 - `/settings`, `/jobs`, `/jobs/subscription-check`;
 - `/tax/presets[/{key}/rates]`;
+- `/voices`, `/voices/{id}` (PUT, DELETE), `/voices/{id}/preview`, `/voices/live`, `/voices/rollback` ([021](./021_Alert_Voice.md));
 - `/audit`.
 
 Writes require `super_admin` (`require_super_admin`).

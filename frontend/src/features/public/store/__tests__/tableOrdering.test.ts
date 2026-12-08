@@ -1,5 +1,5 @@
 import {
-  allowedPayments, balanceDue, billRoundOff, canOpenUpiApp, cleanUtr, isActiveTableOrder, itemStatus, paymentState, pickPayment, tableName,
+  allowedPayments, balanceDue, billRoundOff, canOpenUpiApp, cleanUtr, isActiveTableOrder, isClosedTableOrder, itemStatus, paymentState, pickPayment, tableName,
   tableOrderKey, tableStage, utrError, type PlacedOrder,
 } from '../model';
 
@@ -132,6 +132,16 @@ describe('remembered table order', () => {
     expect(isActiveTableOrder({ ...base, mode: 'ONLINE' }, now)).toBe(false);
     expect(isActiveTableOrder(base, now + 24 * 3600 * 1000)).toBe(false);
     expect(isActiveTableOrder(null, now)).toBe(false);
+  });
+
+  it('is forgotten once paid or cancelled, so the next guest at the table starts fresh', () => {
+    expect(isClosedTableOrder({ ...base, status: 'completed' })).toBe(true);
+    expect(isClosedTableOrder({ ...base, status: 'cancelled' })).toBe(true);
+    expect(isClosedTableOrder({ ...base, paid: true })).toBe(true);
+    expect(isClosedTableOrder(base)).toBe(false);
+    expect(isClosedTableOrder({ ...base, status: 'placed' })).toBe(false);
+    expect(isClosedTableOrder({ ...base, mode: 'ONLINE', status: 'completed' })).toBe(false); // online orders keep their tracker
+    expect(isClosedTableOrder(null)).toBe(false);
   });
 
   it('is stored per table', () => {

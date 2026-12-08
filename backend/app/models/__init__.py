@@ -19,7 +19,7 @@ from app.models.sales import TableEntity, Customer, Order, KOT, OrderItem, Payme
 from app.models.inventory import InventoryLog
 from app.models.access import Role, AuditLog
 from app.models.marketing import Offer, OfferRedemption, EmailTemplate, EmailLog
-from app.models.platform import OwnerRequest, Plan, PlatformAuditLog, PlatformSetting, SubscriptionOffer, SubscriptionRequest
+from app.models.platform import AlertVoice, OwnerRequest, Plan, PlatformAuditLog, PlatformSetting, SubscriptionOffer, SubscriptionRequest
 from app.models.tax import TaxPreset, TaxPresetRate, TaxClass, TaxClassRate
 
 __all__ = [
@@ -32,6 +32,6 @@ __all__ = [
     "InventoryLog",
     "Role", "AuditLog",
     "Offer", "OfferRedemption", "EmailTemplate", "EmailLog",
-    "Plan", "PlatformAuditLog",
+    "Plan", "PlatformAuditLog", "AlertVoice",
     "TaxPreset", "TaxPresetRate", "TaxClass", "TaxClassRate",
 ]

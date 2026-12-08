@@ -1,0 +1,2 @@
+# Piper text-to-speech (GPL-3.0, OHF-Voice/piper1-gpl): espeak-ng phonemes + ONNX voice models, CPU only
+piper-tts==1.3.0

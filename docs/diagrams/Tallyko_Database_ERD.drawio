@@ -6,28 +6,28 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="all-a-Offers &amp; email" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Offers &amp; email&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Offers, redemptions, email templates and the email queue&lt;/font&gt;">
-          <mxGeometry x="40" y="5486" width="1530" height="852" as="geometry" />
+          <mxGeometry x="40" y="5958" width="1530" height="852" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Inventory" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Inventory&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Stock movements&lt;/font&gt;">
-          <mxGeometry x="40" y="5080" width="390" height="346" as="geometry" />
+          <mxGeometry x="40" y="5530" width="390" height="368" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Floor, orders &amp; payments" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Floor, orders &amp; payments&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Tables, customers, orders (bills), KOTs, order items with GST snapshot, payments&lt;/font&gt;">
-          <mxGeometry x="40" y="3926" width="1530" height="1094" as="geometry" />
+          <mxGeometry x="40" y="4376" width="1530" height="1094" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Menu" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Menu&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Categories, products, variants and the append-only product version history&lt;/font&gt;">
-          <mxGeometry x="40" y="3256" width="1530" height="610" as="geometry" />
+          <mxGeometry x="40" y="3476" width="1530" height="840" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Roles &amp; activity log" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Roles &amp; activity log&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Custom roles and the append-only audit log&lt;/font&gt;">
-          <mxGeometry x="40" y="2850" width="770" height="346" as="geometry" />
+          <mxGeometry x="40" y="3070" width="770" height="346" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Business setup &amp; staff" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Business setup &amp; staff&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Locations, staff memberships, settings, counters, brands, sales channels&lt;/font&gt;">
-          <mxGeometry x="40" y="2026" width="1530" height="764" as="geometry" />
+          <mxGeometry x="40" y="2180" width="1530" height="830" as="geometry" />
         </mxCell>
         <mxCell id="all-a-GST &amp; tax" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="GST &amp; tax&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Platform GST library (global) and each business's dated tax classes&lt;/font&gt;">
-          <mxGeometry x="40" y="1620" width="1530" height="346" as="geometry" />
+          <mxGeometry x="40" y="1774" width="1530" height="346" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Tallyko platform" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Tallyko platform&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Plans, subscription offers and payment claims, owner requests, platform settings and audit&lt;/font&gt;">
-          <mxGeometry x="40" y="874" width="1530" height="686" as="geometry" />
+          <mxGeometry x="40" y="874" width="1530" height="840" as="geometry" />
         </mxCell>
         <mxCell id="all-a-Accounts &amp; sign-in" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=16;fontStyle=1;container=0;" parent="1" vertex="1" value="Accounts &amp; sign-in&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot; color=&quot;#64748B&quot;&gt;Businesses, routing, platform logins, signed-in devices, subscription periods&lt;/font&gt;">
           <mxGeometry x="40" y="260" width="1530" height="554" as="geometry" />
@@ -177,9 +177,50 @@
         <mxCell id="all-t-user_sessions-c10" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-user_sessions" vertex="1" value="revoked_reason &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
           <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
         </mxCell>
-        <object id="all-t-owner_requests" label="owner_requests &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="An owner asks Tallyko to archive or permanently delete records (businesses can never delete bills themselves).">
+        <object id="all-t-alert_voices" label="alert_voices &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A Piper text-to-speech voice for the spoken kitchen/floor alerts, uploaded by the super admin (platform-wide).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
             <mxGeometry x="70" y="934" width="330" height="300" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="all-t-alert_voices-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;b&gt;name&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar(80)&lt;/font&gt;">
+          <mxGeometry x="0" y="52" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="language &lt;font color=&quot;#64748B&quot;&gt;varchar(20)&lt;/font&gt;">
+          <mxGeometry x="0" y="74" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="sample_rate &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="96" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;b&gt;num_speakers&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="118" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="speaker_id &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;b&gt;speed&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;float&lt;/font&gt;">
+          <mxGeometry x="0" y="162" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;b&gt;size_bytes&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;bigint&lt;/font&gt;">
+          <mxGeometry x="0" y="184" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="uploaded_by &lt;font color=&quot;#64748B&quot;&gt;varchar(255)&lt;/font&gt;">
+          <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="last_live_at &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="228" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c10" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-alert_voices-c11" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-alert_voices" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="272" width="330" height="22" as="geometry" />
+        </mxCell>
+        <object id="all-t-owner_requests" label="owner_requests &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="An owner asks Tallyko to archive or permanently delete records (businesses can never delete bills themselves).">
+          <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+            <mxGeometry x="450" y="934" width="330" height="300" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-owner_requests-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-owner_requests" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -220,7 +261,7 @@
         </mxCell>
         <object id="all-t-plans" label="plans &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A sellable package: which features (modules) a business gets and its limits.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="934" width="330" height="278" as="geometry" />
+            <mxGeometry x="830" y="934" width="330" height="278" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-plans-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-plans" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
@@ -258,7 +299,7 @@
         </mxCell>
         <object id="all-t-platform_audit_logs" label="platform_audit_logs &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="Every super-admin action (plan changes, suspensions, password resets).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="934" width="330" height="190" as="geometry" />
+            <mxGeometry x="1210" y="934" width="330" height="190" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-platform_audit_logs-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-platform_audit_logs" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -284,7 +325,7 @@
         </mxCell>
         <object id="all-t-platform_settings" label="platform_settings &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="Platform-wide settings edited in the console (trial length, grace days, how owners pay, job status).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="934" width="330" height="102" as="geometry" />
+            <mxGeometry x="1210" y="1164" width="330" height="102" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-platform_settings-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-platform_settings" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
@@ -298,7 +339,7 @@
         </mxCell>
         <object id="all-t-subscription_offers" label="subscription_offers &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A promotion on Tallyko subscriptions, e.g. &quot;Diwali: 25% off yearly plans&quot; or &quot;First month free&quot;.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="1076" width="330" height="432" as="geometry" />
+            <mxGeometry x="830" y="1252" width="330" height="432" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-subscription_offers-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-subscription_offers" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -357,7 +398,7 @@
         </mxCell>
         <object id="all-t-subscription_requests" label="subscription_requests &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="An owner says &quot;I paid&quot; (e.g. UPI reference) from the renewal screen; a super admin approves it into a subscription.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="1164" width="330" height="366" as="geometry" />
+            <mxGeometry x="70" y="1274" width="330" height="366" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-subscription_requests-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-subscription_requests" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -406,7 +447,7 @@
           <mxGeometry x="0" y="338" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="all-t-tax_class_rates" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E6FFFA;strokeColor=#14B8A6;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="tax_class_rates &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS via tax_classes)&lt;/font&gt;">
-          <mxGeometry x="70" y="1680" width="330" height="212" as="geometry" />
+          <mxGeometry x="70" y="1834" width="330" height="212" as="geometry" />
         </mxCell>
         <mxCell id="all-t-tax_class_rates-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-tax_class_rates" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -434,7 +475,7 @@
         </mxCell>
         <object id="all-t-tax_classes" label="tax_classes &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A business's tax category that products point to (instead of a raw rate on every product).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="1680" width="330" height="256" as="geometry" />
+            <mxGeometry x="450" y="1834" width="330" height="256" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-tax_classes-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-tax_classes" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -469,7 +510,7 @@
         </mxCell>
         <object id="all-t-tax_preset_rates" label="tax_preset_rates &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A dated version of a preset's rate. Publishing one propagates to every business class that follows the preset.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="1680" width="330" height="190" as="geometry" />
+            <mxGeometry x="830" y="1834" width="330" height="190" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-tax_preset_rates-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-tax_preset_rates" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -495,7 +536,7 @@
         </mxCell>
         <object id="all-t-tax_presets" label="tax_presets &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="Platform-wide GST slab maintained by the super admin (e.g. GST_5, GST_18). Not tenant data.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="1680" width="330" height="212" as="geometry" />
+            <mxGeometry x="1210" y="1834" width="330" height="212" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-tax_presets-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-tax_presets" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
@@ -524,7 +565,7 @@
         </mxCell>
         <object id="all-t-brands" label="brands &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Virtual brands for cloud kitchens (one kitchen, several storefronts).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="70" y="2086" width="330" height="168" as="geometry" />
+            <mxGeometry x="70" y="2240" width="330" height="168" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-brands-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-brands" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -547,7 +588,7 @@
         </mxCell>
         <object id="all-t-business_settings" label="business_settings &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="One row per business: receipt header, GST, UPI, loyalty, online ordering switches.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="2086" width="330" height="674" as="geometry" />
+            <mxGeometry x="450" y="2240" width="330" height="740" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-business_settings-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -619,27 +660,36 @@
         <mxCell id="all-t-business_settings-c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="ops_thresholds &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="514" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-business_settings-c23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;low_stock_default&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+        <mxCell id="all-t-business_settings-c23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="pay_rules &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="536" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-business_settings-c24" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="disabled_modules &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
+        <mxCell id="all-t-business_settings-c24" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;bump_marks_served&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="558" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-business_settings-c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;email_enabled&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
+        <mxCell id="all-t-business_settings-c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;low_stock_default&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="580" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-business_settings-c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="email_sender_name &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+        <mxCell id="all-t-business_settings-c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;allow_sell_at_zero&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="602" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-business_settings-c27" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="email_reply_to &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+        <mxCell id="all-t-business_settings-c27" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="disabled_modules &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="624" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-business_settings-c28" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-business_settings-c28" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;email_enabled&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="646" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-business_settings-c29" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="email_sender_name &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+          <mxGeometry x="0" y="668" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-business_settings-c30" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="email_reply_to &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+          <mxGeometry x="0" y="690" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-business_settings-c31" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-business_settings" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="712" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="all-t-locations" label="locations &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A branch/outlet. Every business starts with &quot;Main Branch&quot;.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="2086" width="330" height="124" as="geometry" />
+            <mxGeometry x="830" y="2240" width="330" height="124" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-locations-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-locations" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -656,7 +706,7 @@
         </mxCell>
         <object id="all-t-sales_channels" label="sales_channels &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Where orders come from: counter, QR tables, own online store, Swiggy/Zomato/ONDC/magicpin, phone.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="2086" width="330" height="278" as="geometry" />
+            <mxGeometry x="1210" y="2240" width="330" height="278" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-sales_channels-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-sales_channels" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -694,7 +744,7 @@
         </mxCell>
         <object id="all-t-tenant_counters" label="tenant_counters &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Atomic per-business sequences: invoice numbers (per financial year), daily tokens, KOT numbers, barcodes.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="2250" width="330" height="102" as="geometry" />
+            <mxGeometry x="830" y="2404" width="330" height="102" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-tenant_counters-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-tenant_counters" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -708,7 +758,7 @@
         </mxCell>
         <object id="all-t-users" label="users &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A login's membership and role in one business (``username`` = the login email).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="70" y="2294" width="330" height="234" as="geometry" />
+            <mxGeometry x="70" y="2448" width="330" height="234" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-users-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-users" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -740,7 +790,7 @@
         </mxCell>
         <object id="all-t-audit_logs" label="audit_logs &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Who did what: voids, discounts, cancellations, refunds, role and settings changes.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="70" y="2910" width="330" height="256" as="geometry" />
+            <mxGeometry x="70" y="3130" width="330" height="256" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-audit_logs-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-audit_logs" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -775,7 +825,7 @@
         </mxCell>
         <object id="all-t-roles" label="roles &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A named set of permissions. Built-in roles (owner, manager, cashier, waiter, kitchen) have is_system=True;">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="2910" width="330" height="234" as="geometry" />
+            <mxGeometry x="450" y="3130" width="330" height="234" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-roles-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-roles" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -805,8 +855,34 @@
         <mxCell id="all-t-roles-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-roles" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
         </mxCell>
+        <object id="all-t-menu_scan_pages" label="menu_scan_pages &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="One page (or photo) of a menu scan that has been read, so a scan that stopped (network, server restart)">
+          <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+            <mxGeometry x="70" y="3536" width="330" height="190" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="all-t-menu_scan_pages-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-menu_scan_pages-c1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;b&gt;file_key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar(80)&lt;/font&gt;">
+          <mxGeometry x="0" y="52" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-menu_scan_pages-c2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;b&gt;page&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="74" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-menu_scan_pages-c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;b&gt;mode&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar(10)&lt;/font&gt;">
+          <mxGeometry x="0" y="96" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-menu_scan_pages-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;b&gt;result&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
+          <mxGeometry x="0" y="118" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-menu_scan_pages-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-menu_scan_pages-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-menu_scan_pages" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="162" width="330" height="22" as="geometry" />
+        </mxCell>
         <mxCell id="all-t-product_categories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="product_categories &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="70" y="3316" width="330" height="168" as="geometry" />
+          <mxGeometry x="450" y="3536" width="330" height="168" as="geometry" />
         </mxCell>
         <mxCell id="all-t-product_categories-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-product_categories" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -828,7 +904,7 @@
         </mxCell>
         <object id="all-t-product_variants" label="product_variants &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS via products)&lt;/font&gt;" tooltip="An option such as Half/Full or Small/Large. Price = product base price + ``price_modifier``.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E6FFFA;strokeColor=#14B8A6;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="3316" width="330" height="168" as="geometry" />
+            <mxGeometry x="830" y="3536" width="330" height="168" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-product_variants-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-product_variants" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -851,7 +927,7 @@
         </mxCell>
         <object id="all-t-product_versions" label="product_versions &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Every change to a menu item is a new version (append-only: the app's database role can't edit or delete these).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="3316" width="330" height="234" as="geometry" />
+            <mxGeometry x="1210" y="3536" width="330" height="234" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-product_versions-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-product_versions" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -883,7 +959,7 @@
         </mxCell>
         <object id="all-t-products" label="products &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A menu item or retail SKU. ``tax_rate`` null means &quot;use the business default GST rate&quot;.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="3316" width="330" height="520" as="geometry" />
+            <mxGeometry x="450" y="3744" width="330" height="542" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-products-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -934,27 +1010,30 @@
         <mxCell id="all-t-products-c15" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="low_stock_threshold &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="360" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-products-c16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;sort_order&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+        <mxCell id="all-t-products-c16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="stock_on_hand &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="382" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-products-c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="channel_prices &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
+        <mxCell id="all-t-products-c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;sort_order&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="404" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-products-c18" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;is_active&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
+        <mxCell id="all-t-products-c18" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="channel_prices &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="426" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-products-c19" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-products-c19" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;is_active&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="448" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-products-c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-products-c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="470" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-products-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+        <mxCell id="all-t-products-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="492" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-products-c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-products" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="514" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="all-t-customers" label="customers &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A shop's customer (saved automatically from bills with a phone number) with loyalty balance.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="70" y="3986" width="330" height="322" as="geometry" />
+            <mxGeometry x="70" y="4436" width="330" height="322" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-customers-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-customers" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -998,7 +1077,7 @@
         </mxCell>
         <object id="all-t-kots" label="kots &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Kitchen order ticket: one per batch of items sent to the kitchen.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="3986" width="330" height="190" as="geometry" />
+            <mxGeometry x="450" y="4436" width="330" height="234" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-kots-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1013,18 +1092,24 @@
         <mxCell id="all-t-kots-c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;status&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
           <mxGeometry x="0" y="96" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-kots-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-kots-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="bumped_at &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="118" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-kots-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-kots-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="bumped_by &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-kots-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+        <mxCell id="all-t-kots-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="162" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-kots-c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="184" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-kots-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-kots" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="all-t-order_items" label="order_items &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS via orders)&lt;/font&gt;" tooltip="A bill line with name/price/tax snapshotted at sale time (menu edits never change old bills).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E6FFFA;strokeColor=#14B8A6;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="830" y="3986" width="330" height="520" as="geometry" />
+            <mxGeometry x="830" y="4436" width="330" height="542" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-order_items-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-order_items" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1090,12 +1175,15 @@
         <mxCell id="all-t-order_items-c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-order_items" vertex="1" value="comp_value &lt;font color=&quot;#64748B&quot;&gt;numeric(10, 2)&lt;/font&gt;">
           <mxGeometry x="0" y="470" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-order_items-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-order_items" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-order_items-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-order_items" vertex="1" value="&lt;b&gt;stock_held&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="492" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="all-t-order_items-c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-order_items" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="514" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="all-t-orders" label="orders &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A bill. Status: placed (online, awaiting acceptance) -&gt; open (running) -&gt; completed | cancelled.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="3986" width="330" height="1004" as="geometry" />
+            <mxGeometry x="1210" y="4436" width="330" height="1004" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-orders-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-orders" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1231,7 +1319,7 @@
           <mxGeometry x="0" y="976" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="all-t-payments" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E6FFFA;strokeColor=#14B8A6;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="payments &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS via orders)&lt;/font&gt;">
-          <mxGeometry x="450" y="4216" width="330" height="168" as="geometry" />
+          <mxGeometry x="450" y="4710" width="330" height="168" as="geometry" />
         </mxCell>
         <mxCell id="all-t-payments-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-payments" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -1252,7 +1340,7 @@
           <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="all-t-tables" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="tables &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="70" y="4348" width="330" height="278" as="geometry" />
+          <mxGeometry x="70" y="4798" width="330" height="278" as="geometry" />
         </mxCell>
         <mxCell id="all-t-tables-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-tables" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -1288,7 +1376,7 @@
           <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="all-t-inventory_logs" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="inventory_logs &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="70" y="5140" width="330" height="256" as="geometry" />
+          <mxGeometry x="70" y="5590" width="330" height="278" as="geometry" />
         </mxCell>
         <mxCell id="all-t-inventory_logs-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -1314,14 +1402,17 @@
         <mxCell id="all-t-inventory_logs-c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="order_id &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="184" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-inventory_logs-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="all-t-inventory_logs-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="created_by &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="all-t-inventory_logs-c9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+        <mxCell id="all-t-inventory_logs-c9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="228" width="330" height="22" as="geometry" />
         </mxCell>
+        <mxCell id="all-t-inventory_logs-c10" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-inventory_logs" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
+        </mxCell>
         <mxCell id="all-t-email_logs" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="email_logs &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="70" y="5546" width="330" height="322" as="geometry" />
+          <mxGeometry x="70" y="6018" width="330" height="322" as="geometry" />
         </mxCell>
         <mxCell id="all-t-email_logs-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-email_logs" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -1364,7 +1455,7 @@
         </mxCell>
         <object id="all-t-email_templates" label="email_templates &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A business's customised version of a built-in email (app/services/email/templates.py has the defaults).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="450" y="5546" width="330" height="278" as="geometry" />
+            <mxGeometry x="450" y="6018" width="330" height="278" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-email_templates-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-email_templates" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1401,7 +1492,7 @@
           <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="all-t-offer_redemptions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="offer_redemptions &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="830" y="5546" width="330" height="190" as="geometry" />
+          <mxGeometry x="830" y="6018" width="330" height="190" as="geometry" />
         </mxCell>
         <mxCell id="all-t-offer_redemptions-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-offer_redemptions" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -1426,7 +1517,7 @@
         </mxCell>
         <object id="all-t-offers" label="offers &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A discount rule.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="1210" y="5546" width="330" height="762" as="geometry" />
+            <mxGeometry x="1210" y="6018" width="330" height="762" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="all-t-offers-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="all-t-offers" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1639,7 +1730,7 @@
         <mxCell id="all-e37" value="" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;html=1;endArrow=ERmandOne;startArrow=ERmany;endFill=0;startFill=0;strokeColor=#94A3B8;rounded=1;" edge="1" parent="1" source="all-t-users-c4" target="all-t-locations-c0">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="all-legend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;align=left;verticalAlign=top;spacing=10;fontSize=12;" parent="1" vertex="1" value="&lt;b&gt;Tallyko database: all 38 tables&lt;/b&gt; (generated from the SQLAlchemy models on 2026-10-24)&lt;br&gt;&lt;br&gt;&lt;b&gt;Header colour&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot;&gt;■&lt;/font&gt; teal: business table with its own &lt;i&gt;tenant_id&lt;/i&gt;; Row-Level Security shows a business only its own rows&lt;br&gt;&lt;font color=&quot;#14B8A6&quot;&gt;■&lt;/font&gt; light teal: RLS through its parent row (no tenant_id of its own)&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;■&lt;/font&gt; slate: global platform table; tenant sessions never read it&lt;br&gt;&lt;br&gt;&lt;b&gt;Rows&lt;/b&gt;: &lt;b&gt;bold name&lt;/b&gt; = required (NOT NULL); &lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; primary key, &lt;font color=&quot;#1D4ED8&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/font&gt; foreign key (→ table), &lt;font color=&quot;#7C3AED&quot;&gt;&lt;b&gt;UQ&lt;/b&gt;&lt;/font&gt; unique&lt;br&gt;&lt;br&gt;&lt;b&gt;Lines&lt;/b&gt;: 37 foreign keys, many → one. &lt;i&gt;tenant_id&lt;/i&gt; is not a foreign key, so it draws no line; it ties every teal table to &lt;i&gt;global_vendors.id&lt;/i&gt;.&lt;br&gt;The app's role &lt;i&gt;tallyko_app&lt;/i&gt; cannot DELETE business records and cannot change &lt;i&gt;audit_logs&lt;/i&gt; or &lt;i&gt;product_versions&lt;/i&gt; (migration 0059). Hover a table for its description.&lt;br&gt;Regenerate: &lt;i&gt;docker compose exec -T backend python -m app.db.erd_drawio &amp;gt; docs/diagrams/Tallyko_Database_ERD.drawio&lt;/i&gt;">
+        <mxCell id="all-legend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;align=left;verticalAlign=top;spacing=10;fontSize=12;" parent="1" vertex="1" value="&lt;b&gt;Tallyko database: all 40 tables&lt;/b&gt; (generated from the SQLAlchemy models on 2026-12-08)&lt;br&gt;&lt;br&gt;&lt;b&gt;Header colour&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot;&gt;■&lt;/font&gt; teal: business table with its own &lt;i&gt;tenant_id&lt;/i&gt;; Row-Level Security shows a business only its own rows&lt;br&gt;&lt;font color=&quot;#14B8A6&quot;&gt;■&lt;/font&gt; light teal: RLS through its parent row (no tenant_id of its own)&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;■&lt;/font&gt; slate: global platform table; tenant sessions never read it&lt;br&gt;&lt;br&gt;&lt;b&gt;Rows&lt;/b&gt;: &lt;b&gt;bold name&lt;/b&gt; = required (NOT NULL); &lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; primary key, &lt;font color=&quot;#1D4ED8&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/font&gt; foreign key (→ table), &lt;font color=&quot;#7C3AED&quot;&gt;&lt;b&gt;UQ&lt;/b&gt;&lt;/font&gt; unique&lt;br&gt;&lt;br&gt;&lt;b&gt;Lines&lt;/b&gt;: 37 foreign keys, many → one. &lt;i&gt;tenant_id&lt;/i&gt; is not a foreign key, so it draws no line; it ties every teal table to &lt;i&gt;global_vendors.id&lt;/i&gt;.&lt;br&gt;The app's role &lt;i&gt;tallyko_app&lt;/i&gt; cannot DELETE business records and cannot change &lt;i&gt;audit_logs&lt;/i&gt; or &lt;i&gt;product_versions&lt;/i&gt; (migration 0059). Hover a table for its description.&lt;br&gt;Regenerate: &lt;i&gt;docker compose exec -T backend python -m app.db.erd_drawio &amp;gt; docs/diagrams/Tallyko_Database_ERD.drawio&lt;/i&gt;">
           <mxGeometry x="40" y="20" width="1520" height="220" as="geometry" />
         </mxCell>
       </root>
@@ -1818,9 +1909,50 @@
         <mxCell id="p-platform-n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;align=left;verticalAlign=top;spacing=10;fontSize=12;" parent="1" vertex="1" value="&lt;b&gt;Tallyko platform&lt;/b&gt;: Plans, subscription offers and payment claims, owner requests, platform settings and audit&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;Teal = RLS (tenant), slate = global. Lines are foreign keys inside this area; → marks a link to a table on another page.&lt;/font&gt;">
           <mxGeometry x="40" y="20" width="1140" height="60" as="geometry" />
         </mxCell>
-        <object id="p-platform-t-owner_requests" label="owner_requests &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="An owner asks Tallyko to archive or permanently delete records (businesses can never delete bills themselves).">
+        <object id="p-platform-t-alert_voices" label="alert_voices &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A Piper text-to-speech voice for the spoken kitchen/floor alerts, uploaded by the super admin (platform-wide).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
             <mxGeometry x="40" y="110" width="330" height="300" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="p-platform-t-alert_voices-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;b&gt;name&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar(80)&lt;/font&gt;">
+          <mxGeometry x="0" y="52" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="language &lt;font color=&quot;#64748B&quot;&gt;varchar(20)&lt;/font&gt;">
+          <mxGeometry x="0" y="74" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="sample_rate &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="96" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;b&gt;num_speakers&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="118" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="speaker_id &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;b&gt;speed&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;float&lt;/font&gt;">
+          <mxGeometry x="0" y="162" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;b&gt;size_bytes&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;bigint&lt;/font&gt;">
+          <mxGeometry x="0" y="184" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="uploaded_by &lt;font color=&quot;#64748B&quot;&gt;varchar(255)&lt;/font&gt;">
+          <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="last_live_at &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="228" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c10" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-platform-t-alert_voices-c11" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-alert_voices" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="272" width="330" height="22" as="geometry" />
+        </mxCell>
+        <object id="p-platform-t-owner_requests" label="owner_requests &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="An owner asks Tallyko to archive or permanently delete records (businesses can never delete bills themselves).">
+          <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+            <mxGeometry x="420" y="110" width="330" height="300" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-platform-t-owner_requests-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-owner_requests" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1861,7 +1993,7 @@
         </mxCell>
         <object id="p-platform-t-plans" label="plans &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A sellable package: which features (modules) a business gets and its limits.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="420" y="110" width="330" height="278" as="geometry" />
+            <mxGeometry x="800" y="110" width="330" height="278" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-platform-t-plans-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-plans" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
@@ -1899,7 +2031,7 @@
         </mxCell>
         <object id="p-platform-t-platform_audit_logs" label="platform_audit_logs &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="Every super-admin action (plan changes, suspensions, password resets).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="800" y="110" width="330" height="190" as="geometry" />
+            <mxGeometry x="800" y="428" width="330" height="190" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-platform-t-platform_audit_logs-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-platform_audit_logs" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1925,7 +2057,7 @@
         </mxCell>
         <object id="p-platform-t-platform_settings" label="platform_settings &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="Platform-wide settings edited in the console (trial length, grace days, how owners pay, job status).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="800" y="340" width="330" height="102" as="geometry" />
+            <mxGeometry x="40" y="450" width="330" height="102" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-platform-t-platform_settings-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-platform_settings" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
@@ -1939,7 +2071,7 @@
         </mxCell>
         <object id="p-platform-t-subscription_offers" label="subscription_offers &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="A promotion on Tallyko subscriptions, e.g. &quot;Diwali: 25% off yearly plans&quot; or &quot;First month free&quot;.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="420" y="428" width="330" height="432" as="geometry" />
+            <mxGeometry x="420" y="450" width="330" height="432" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-platform-t-subscription_offers-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-subscription_offers" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -1998,7 +2130,7 @@
         </mxCell>
         <object id="p-platform-t-subscription_requests" label="subscription_requests &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(global)&lt;/font&gt;" tooltip="An owner says &quot;I paid&quot; (e.g. UPI reference) from the renewal screen; a super admin approves it into a subscription.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E2E8F0;strokeColor=#475569;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="40" y="450" width="330" height="366" as="geometry" />
+            <mxGeometry x="40" y="592" width="330" height="366" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-platform-t-subscription_requests-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-platform-t-subscription_requests" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2219,7 +2351,7 @@
         </mxCell>
         <object id="p-business-t-business_settings" label="business_settings &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="One row per business: receipt header, GST, UPI, loyalty, online ordering switches.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="420" y="110" width="330" height="674" as="geometry" />
+            <mxGeometry x="420" y="110" width="330" height="740" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-business-t-business_settings-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2291,23 +2423,32 @@
         <mxCell id="p-business-t-business_settings-c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="ops_thresholds &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="514" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-business-t-business_settings-c23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;low_stock_default&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+        <mxCell id="p-business-t-business_settings-c23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="pay_rules &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="536" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-business-t-business_settings-c24" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="disabled_modules &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
+        <mxCell id="p-business-t-business_settings-c24" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;bump_marks_served&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="558" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-business-t-business_settings-c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;email_enabled&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
+        <mxCell id="p-business-t-business_settings-c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;low_stock_default&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="580" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-business-t-business_settings-c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="email_sender_name &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+        <mxCell id="p-business-t-business_settings-c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;allow_sell_at_zero&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="602" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-business-t-business_settings-c27" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="email_reply_to &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+        <mxCell id="p-business-t-business_settings-c27" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="disabled_modules &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="624" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-business-t-business_settings-c28" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-business-t-business_settings-c28" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;email_enabled&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="646" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-business-t-business_settings-c29" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="email_sender_name &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+          <mxGeometry x="0" y="668" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-business-t-business_settings-c30" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="email_reply_to &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
+          <mxGeometry x="0" y="690" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-business-t-business_settings-c31" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-business-t-business_settings" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="712" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="p-business-t-locations" label="locations &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A branch/outlet. Every business starts with &quot;Main Branch&quot;.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
@@ -2502,8 +2643,34 @@
         <mxCell id="p-catalog-n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;align=left;verticalAlign=top;spacing=10;fontSize=12;" parent="1" vertex="1" value="&lt;b&gt;Menu&lt;/b&gt;: Categories, products, variants and the append-only product version history&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;Teal = RLS (tenant), slate = global. Lines are foreign keys inside this area; → marks a link to a table on another page.&lt;/font&gt;">
           <mxGeometry x="40" y="20" width="1140" height="60" as="geometry" />
         </mxCell>
+        <object id="p-catalog-t-menu_scan_pages" label="menu_scan_pages &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="One page (or photo) of a menu scan that has been read, so a scan that stopped (network, server restart)">
+          <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+            <mxGeometry x="40" y="110" width="330" height="190" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="p-catalog-t-menu_scan_pages-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-menu_scan_pages-c1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;b&gt;file_key&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar(80)&lt;/font&gt;">
+          <mxGeometry x="0" y="52" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-menu_scan_pages-c2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;b&gt;page&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+          <mxGeometry x="0" y="74" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-menu_scan_pages-c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;b&gt;mode&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar(10)&lt;/font&gt;">
+          <mxGeometry x="0" y="96" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-menu_scan_pages-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;b&gt;result&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
+          <mxGeometry x="0" y="118" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-menu_scan_pages-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-menu_scan_pages-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-menu_scan_pages" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="162" width="330" height="22" as="geometry" />
+        </mxCell>
         <mxCell id="p-catalog-t-product_categories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="product_categories &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="40" y="110" width="330" height="168" as="geometry" />
+          <mxGeometry x="420" y="110" width="330" height="168" as="geometry" />
         </mxCell>
         <mxCell id="p-catalog-t-product_categories-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-product_categories" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -2525,7 +2692,7 @@
         </mxCell>
         <object id="p-catalog-t-product_variants" label="product_variants &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS via products)&lt;/font&gt;" tooltip="An option such as Half/Full or Small/Large. Price = product base price + ``price_modifier``.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E6FFFA;strokeColor=#14B8A6;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="420" y="110" width="330" height="168" as="geometry" />
+            <mxGeometry x="800" y="110" width="330" height="168" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-catalog-t-product_variants-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-product_variants" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2548,7 +2715,7 @@
         </mxCell>
         <object id="p-catalog-t-product_versions" label="product_versions &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Every change to a menu item is a new version (append-only: the app's database role can't edit or delete these).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="800" y="110" width="330" height="234" as="geometry" />
+            <mxGeometry x="420" y="318" width="330" height="234" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-catalog-t-product_versions-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-product_versions" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2580,7 +2747,7 @@
         </mxCell>
         <object id="p-catalog-t-products" label="products &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A menu item or retail SKU. ``tax_rate`` null means &quot;use the business default GST rate&quot;.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="40" y="318" width="330" height="520" as="geometry" />
+            <mxGeometry x="800" y="318" width="330" height="542" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-catalog-t-products-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2631,23 +2798,26 @@
         <mxCell id="p-catalog-t-products-c15" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="low_stock_threshold &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="360" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-catalog-t-products-c16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;sort_order&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
+        <mxCell id="p-catalog-t-products-c16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="stock_on_hand &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="382" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-catalog-t-products-c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="channel_prices &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
+        <mxCell id="p-catalog-t-products-c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;sort_order&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;integer&lt;/font&gt;">
           <mxGeometry x="0" y="404" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-catalog-t-products-c18" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;is_active&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
+        <mxCell id="p-catalog-t-products-c18" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="channel_prices &lt;font color=&quot;#64748B&quot;&gt;json&lt;/font&gt;">
           <mxGeometry x="0" y="426" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-catalog-t-products-c19" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-catalog-t-products-c19" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;is_active&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="448" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-catalog-t-products-c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-catalog-t-products-c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="470" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-catalog-t-products-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+        <mxCell id="p-catalog-t-products-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="492" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-catalog-t-products-c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-catalog-t-products" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="514" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="p-catalog-e1" value="" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;html=1;endArrow=ERmandOne;startArrow=ERmany;endFill=0;startFill=0;strokeColor=#94A3B8;rounded=1;" edge="1" parent="1" source="p-catalog-t-product_variants-c1" target="p-catalog-t-products-c0">
           <mxGeometry relative="1" as="geometry" />
@@ -2715,7 +2885,7 @@
         </mxCell>
         <object id="p-sales-t-kots" label="kots &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="Kitchen order ticket: one per batch of items sent to the kitchen.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="420" y="110" width="330" height="190" as="geometry" />
+            <mxGeometry x="420" y="110" width="330" height="234" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-sales-t-kots-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2730,18 +2900,24 @@
         <mxCell id="p-sales-t-kots-c3" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;status&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;varchar&lt;/font&gt;">
           <mxGeometry x="0" y="96" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-sales-t-kots-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-sales-t-kots-c4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="bumped_at &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="118" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-sales-t-kots-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-sales-t-kots-c5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="bumped_by &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-sales-t-kots-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+        <mxCell id="p-sales-t-kots-c6" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="162" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-sales-t-kots-c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;updated_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="184" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-sales-t-kots-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-kots" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="p-sales-t-order_items" label="order_items &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS via orders)&lt;/font&gt;" tooltip="A bill line with name/price/tax snapshotted at sale time (menu edits never change old bills).">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#E6FFFA;strokeColor=#14B8A6;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="800" y="110" width="330" height="520" as="geometry" />
+            <mxGeometry x="800" y="110" width="330" height="542" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-sales-t-order_items-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-order_items" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2807,12 +2983,15 @@
         <mxCell id="p-sales-t-order_items-c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-order_items" vertex="1" value="comp_value &lt;font color=&quot;#64748B&quot;&gt;numeric(10, 2)&lt;/font&gt;">
           <mxGeometry x="0" y="470" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-sales-t-order_items-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-order_items" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-sales-t-order_items-c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-order_items" vertex="1" value="&lt;b&gt;stock_held&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;boolean&lt;/font&gt;">
           <mxGeometry x="0" y="492" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-sales-t-order_items-c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-order_items" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+          <mxGeometry x="0" y="514" width="330" height="22" as="geometry" />
         </mxCell>
         <object id="p-sales-t-orders" label="orders &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;" tooltip="A bill. Status: placed (online, awaiting acceptance) -&gt; open (running) -&gt; completed | cancelled.">
           <mxCell style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
-            <mxGeometry x="420" y="340" width="330" height="1004" as="geometry" />
+            <mxGeometry x="420" y="384" width="330" height="1004" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="p-sales-t-orders-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-orders" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
@@ -2969,7 +3148,7 @@
           <mxGeometry x="0" y="140" width="330" height="22" as="geometry" />
         </mxCell>
         <mxCell id="p-sales-t-tables" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="tables &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="800" y="670" width="330" height="278" as="geometry" />
+          <mxGeometry x="40" y="680" width="330" height="278" as="geometry" />
         </mxCell>
         <mxCell id="p-sales-t-tables-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-sales-t-tables" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -3034,7 +3213,7 @@
           <mxGeometry x="40" y="20" width="1140" height="60" as="geometry" />
         </mxCell>
         <mxCell id="p-inventory-t-inventory_logs" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=6;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;rounded=1;arcSize=6;swimlaneFillColor=#FFFFFF;fontSize=13;" parent="1" vertex="1" value="inventory_logs &lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;(RLS · tenant_id)&lt;/font&gt;">
-          <mxGeometry x="40" y="110" width="330" height="256" as="geometry" />
+          <mxGeometry x="40" y="110" width="330" height="278" as="geometry" />
         </mxCell>
         <mxCell id="p-inventory-t-inventory_logs-c0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/font&gt; &lt;b&gt;id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="30" width="330" height="22" as="geometry" />
@@ -3060,11 +3239,14 @@
         <mxCell id="p-inventory-t-inventory_logs-c7" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="order_id &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="184" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-inventory-t-inventory_logs-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
+        <mxCell id="p-inventory-t-inventory_logs-c8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="created_by &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
           <mxGeometry x="0" y="206" width="330" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="p-inventory-t-inventory_logs-c9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+        <mxCell id="p-inventory-t-inventory_logs-c9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="&lt;b&gt;created_at&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;timestamp&lt;/font&gt;">
           <mxGeometry x="0" y="228" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p-inventory-t-inventory_logs-c10" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" parent="p-inventory-t-inventory_logs" vertex="1" value="&lt;b&gt;tenant_id&lt;/b&gt; &lt;font color=&quot;#64748B&quot;&gt;uuid&lt;/font&gt;">
+          <mxGeometry x="0" y="250" width="330" height="22" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

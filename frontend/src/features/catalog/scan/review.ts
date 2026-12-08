@@ -60,7 +60,7 @@ export function rowsFromScan(items: MenuScanItem[], existingNames: Set<string>, 
       price: variants.length ? '' : moneyInput(it.price),
       variants,
       confidence: Number.isFinite(it.confidence) ? it.confidence : null,
-      isVeg: guessVeg(name),
+      isVeg: typeof it.is_veg === 'boolean' ? it.is_veg : guessVeg(name),
       existing,
     };
   });

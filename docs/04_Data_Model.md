@@ -16,7 +16,7 @@ No `tenant_id`, no RLS; read through system sessions.
 |---|---|
 | Businesses and logins | `global_vendors`, `tenant_configs` (status, `plan_key`, feature/limit overrides, `paid_until`, `session_version`, `lapsed_at`, `db_url`), `global_users` (`platform_role`), `user_sessions` |
 | Plans and subscriptions | `plans` (features, limits, `billing_options`), `subscriptions` (immutable snapshot), `subscription_offers`, `subscription_requests` |
-| Platform admin | `platform_settings`, `platform_audit_logs`, `owner_requests`, `tax_presets`, `tax_preset_rates` (GST library) |
+| Platform admin | `platform_settings` (incl. `alert_voice`: the live alert voice + previous one), `platform_audit_logs`, `owner_requests`, `tax_presets`, `tax_preset_rates` (GST library), `alert_voices` (Piper voices for the spoken alerts; files on the `alert_voices` volume) |
 
 <!-- diagram: 16_erd_platform drawio=Tallyko_Database_ERD -->
 ```mermaid
@@ -108,8 +108,20 @@ erDiagram
         string response
     }
     platform_settings {
-        string key PK "demo days, grace_days, payment details, job summary"
+        string key PK "demo days, grace_days, payment details, job summary, alert_voice"
         json value
+    }
+    alert_voices {
+        uuid id PK
+        string name
+        string language "hi_IN"
+        int sample_rate
+        int num_speakers
+        int speaker_id
+        float speed "1 = model pace"
+        bigint size_bytes
+        string uploaded_by
+        datetime last_live_at
     }
     platform_audit_logs {
         uuid id PK

@@ -367,7 +367,8 @@
       "manage": "MANAGE",
       "expand_sidebar": "Expand sidebar",
       "collapse_sidebar": "Collapse sidebar",
-      "platform_console_2": "platform console"
+      "platform_console_2": "platform console",
+      "voice_alerts": "Voice alerts"
     },
     "AuditScreen": {
       "audit_log": "Audit log",
@@ -1094,11 +1095,77 @@
       "grace": "Grace",
       "placed": "Placed",
       "you_re_offline_the_console_shows_the_last": "You're offline. The console shows the last loaded data; changes can't be saved until you're back online.",
-      "read_only_access_only_a_super_admin_can": "Read-only access. Only a super admin can {{what}}."
+      "read_only_access_only_a_super_admin_can": "Read-only access. Only a super admin can {{what}}.",
+      "uploaded_alert_voice": "Uploaded an alert voice",
+      "changed_alert_voice": "Changed an alert voice",
+      "made_alert_voice_live": "Changed the live alert voice",
+      "rolled_back_alert_voice": "Rolled back the alert voice",
+      "deleted_alert_voice": "Deleted an alert voice"
     },
     "featureGroups": {
       "modules": "Modules",
       "dashboard": "Home dashboard"
+    },
+    "AlertVoiceScreen": {
+      "title": "Voice alerts",
+      "subtitle": "The voice that says “order aaya”, “ready” and the reminders in every restaurant",
+      "read_only_what": "change the alert voice",
+      "live_voice": "Live voice",
+      "live_voice_desc": "Every restaurant's kitchen and floor alerts use this voice. Apps pick up a change when they open or within 10 minutes. The words and timing of the alerts don't change.",
+      "device_voice": "Device voice (built-in)",
+      "changed_by": "Changed {{when}} ({{ago}}) by {{by}}",
+      "roll_back_to": "Roll back to {{name}}",
+      "roll_back": "Roll back",
+      "rollback_title": "Go back to {{name}}?",
+      "rolled_back": "Back to {{name}} for every restaurant",
+      "use_device_voice": "Use device voice",
+      "device_voice_title": "Use each device's own voice?",
+      "device_voice_message": "Every restaurant goes back to the voice built into each phone, tablet or browser, as before.",
+      "device_voice_now": "Restaurants now use their device voice",
+      "make_live": "Make live",
+      "make_live_title": "Make “{{name}}” the voice of every restaurant?",
+      "make_live_message": "All kitchen and floor alerts in every restaurant will use this voice, within 10 minutes. You can roll back at any time.",
+      "now_live": "“{{name}}” is now live for every restaurant",
+      "live": "Live",
+      "voices": "Voices",
+      "no_voices": "No voices uploaded yet. Until one is live, every device speaks with its own voice.",
+      "preview_text": "Line to listen to",
+      "preview_text_hint": "Hindi in Devanagari reads best, like the real alerts.",
+      "listen": "Listen",
+      "cannot_play": "This browser could not play the voice. Tap the page once and try again.",
+      "speed": "Speed",
+      "speed_normal": "Normal",
+      "speed_saved": "Speed saved",
+      "uploaded_by": "Uploaded by {{by}} · {{when}}",
+      "delete": "Delete",
+      "delete_title": "Delete “{{name}}”?",
+      "delete_message": "The voice files are removed from the server. It can't be made live again unless you upload it again.",
+      "deleted": "“{{name}}” deleted",
+      "add_voice": "Add a voice",
+      "add_voice_desc": "Upload a free Piper voice: the model file (.onnx) and its config file (.onnx.json). Hindi (hi_IN) voices sound best.",
+      "voice_name": "Name",
+      "model_file": "Model file (.onnx)",
+      "config_file": "Config file (.onnx.json)",
+      "no_file": "No file chosen",
+      "choose_file": "Choose file",
+      "change_file": "Change",
+      "upload": "Upload and test",
+      "uploading": "Uploading…",
+      "uploaded": "Voice uploaded and tested. Listen to it, then make it live.",
+      "upload_hint": "Up to {{max}} MB. Free voices: huggingface.co/rhasspy/piper-voices (folder hi/hi_IN). Check each voice's licence (MODEL_CARD) before using it. A voice is tried once on the server before it is kept.",
+      "pick_both": "Choose both files: the .onnx model and its .onnx.json config.",
+      "model_must_be_onnx": "The model file must end in .onnx.",
+      "config_must_be_json": "The config file must end in .onnx.json.",
+      "model_too_big": "The model file is over {{max}} MB.",
+      "tts_not_configured": "The voice service is not set up on this server (TTS_URL is empty), so every device uses its own voice. Start the tts container from docker-compose.",
+      "tts_down": "The voice service is not answering. Restaurants are using their device voice until it is back. Check the tts container.",
+      "err_service_down": "The voice service is not running. Start the tts container and try again.",
+      "err_not_piper": "These are not Piper voice files. Upload the .onnx model and its .onnx.json config.",
+      "err_broken": "This voice could not speak a test line. Try another voice file.",
+      "err_too_big": "The voice model file is too big.",
+      "err_live_delete": "This voice is live. Make another voice live (or the device voice) first.",
+      "err_no_rollback": "There is no earlier voice to go back to.",
+      "err_limit": "Too many voices kept. Delete one you no longer use first."
     }
   },
   "auth": {
@@ -1139,6 +1206,12 @@
       "enter_a_value_to_preview": "Enter a value to preview",
       "plural_selected": "{{plural}} selected",
       "saving_done_of_total": "Saving {{done}} of {{total}}…",
+      "stopping": "Stopping…",
+      "stopping_note": "Stopping: finishing the {{n}} items being saved right now; the rest are left as they were.",
+      "continue_length": "Continue with {{length}}",
+      "stopped_summary": "{{ok}} done · {{n}} stopped",
+      "not_done_length": "Not done ({{length}})",
+      "stopped_note": "You stopped before these. They are unchanged and stay selected: Continue does them too.",
       "stop": "Stop",
       "retry_length_failed": "Retry {{length}} failed",
       "change_by": "Change by %",
@@ -1719,7 +1792,7 @@
       "gst_for_these_items": "GST for these items",
       "send_to_kitchen_kot": "Send to kitchen (KOT)",
       "save_veg_non_veg_marks": "Save veg / non-veg marks",
-      "guessed_from_names_tap_a_row_s_mark_to": "Guessed from names — tap a row's mark to change",
+      "guessed_from_names_tap_a_row_s_mark_to": "From the menu's veg / non-veg symbols, or guessed from names — tap a row's mark to change",
       "things_to_check": "Things to check",
       "untick_all_shown_items": "Untick all shown items",
       "tick_all_shown_items": "Tick all shown items",
@@ -1770,13 +1843,21 @@
       "waiting_in_line": "Waiting for {{n}} other menu(s) to finish…",
       "reading_page_of": "Reading page {{page}} of {{total}}…",
       "reading_names_and_prices": "Reading names and prices…",
-      "items_found": "{{n}} items found"
+      "items_found": "{{n}} items found",
+      "pdf_off": "Reading a menu from a PDF isn't turned on for your business. Upload photos of the menu pages instead."
+    },
+    "scan_import": {
+      "adding": "Adding items to your menu: {{done}} of {{total}} done. Please keep this screen open.",
+      "stopped_part": "{{added}} of {{total}} items were added; the connection dropped before the rest. Tap Import again for the rest: items already added are not added twice.",
+      "stopped_offline": "No items were added: the server could not be reached. Check the internet and tap Import again.",
+      "stopped_error": "The items could not be added: {{reason}}"
     },
     "scan_bg": {
       "reading_title": "Reading your menu: {{name}}",
       "ready_title": "Your menu is ready",
       "ready_detail": "{{items}} items in {{categories}} categories. Check them and add them to your menu.",
       "failed_title": "Menu scan stopped",
+      "hide": "Hide (it stays ready under Menu → “Scan menu photo”)",
       "view": "View",
       "review": "Review & add",
       "dismiss": "Dismiss",
@@ -3297,7 +3378,8 @@
       "no_hindi_voice": "No Hindi voice found on this device. Add one (Windows: Settings → Time & language → Speech; Android: Google Text-to-speech → Hindi), otherwise alerts may be silent.",
       "test": "Test voice",
       "muted_until": "Muted until {{time}}",
-      "search_title": "Voice alerts (Hindi)"
+      "search_title": "Voice alerts (Hindi)",
+      "platform_voice": "Alerts are spoken in the voice “{{name}}”, set by Tallyko for every restaurant. The device voice below is used only when that voice can't be reached (offline)."
     },
     "AccountScreen": {
       "left_bill_v_still_waiting_check_the": "{{left}} bill{{v}} still waiting. Check the internet connection.",
@@ -4457,7 +4539,8 @@
       "table_management": "Table management",
       "cloud_kitchen_brands": "Cloud-kitchen brands",
       "custom_roles": "Custom roles",
-      "swiggy_zomato_integration": "Swiggy/Zomato integration"
+      "swiggy_zomato_integration": "Swiggy/Zomato integration",
+      "menu_from_a_pdf": "Menu from a PDF file"
     }
   },
   "app": {

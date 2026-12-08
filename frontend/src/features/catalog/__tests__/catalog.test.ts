@@ -63,6 +63,15 @@ describe('menu scan review', () => {
     expect(toImportItems(rows, { taxRate: null, applyVeg: false })[0]!.is_veg).toBeNull();
   });
 
+  it("uses the menu's own veg / non-veg mark over the guess from the name", () => {
+    const rows = rowsFromScan([
+      { name: 'Hara Bhara Kebab', price: 220, category: null, variants: [], confidence: 1, is_veg: true },
+      { name: 'Veg Thali Special', price: 300, category: null, variants: [], confidence: 1, is_veg: false },
+      { name: 'Chicken Tikka', price: 320, category: null, variants: [], confidence: 1, is_veg: null },
+    ], new Set(), []);
+    expect(rows.map((r) => r.isVeg)).toEqual([true, false, false]);
+  });
+
   it('flags duplicate names among ticked rows', () => {
     const rows = rowsFromScan(scan, new Set(), []).map((r) => ({ ...r, include: true }));
     expect(duplicateKeys(rows).has('masala chai')).toBe(true);

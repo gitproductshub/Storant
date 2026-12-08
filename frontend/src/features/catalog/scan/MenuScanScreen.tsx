@@ -10,9 +10,10 @@ import { Button, Card, IconButton, Screen, Text, toast } from '@/components/ui';
 import { TopDialogHost, confirmTop } from '../dialogs';
 import { can, useAuth, useRole } from '@/store/auth';
 import { useData } from '@/store/data';
+import { hasAccess, useAccessInfo } from '@/store/access';
 import { syncNow, useNet } from '@/lib/sync';
 import { NoAccess } from '../components';
-import { kitchenDefault, plural } from '../utils';
+import { kitchenDefault, normName, plural } from '../utils';
 import { MAX_PHOTOS, PickError, buildMenuForm, pickPhotos, preparePhoto, releasePhoto, type MenuPhoto, type PickSource } from './photos';
 import { MAX_PDF_PAGES, ScanFailed, buildPdfForm, pickPdf, scanFraction, type MenuPdf } from './pdf';
 import {
@@ -21,6 +22,7 @@ import {
 } from './scanStore';
 import { blankRow, existingNameSet, rowsFromScan, toImportItems, type ReviewRow } from './review';
 import { ReviewStep, type ImportOptions } from './ReviewStep';
+import { ImportStopped, importInChunks, isConnectionProblem, type ImportProgress } from './importItems';
 import { brand } from '@/config/brand';
 import { t as tr } from '@/i18n';
 
@@ -52,6 +54,9 @@ function MenuScanFlow() {
   // The scan itself runs in the background (scanStore): leaving this screen doesn't stop it
   const bg = useMenuScan();
   const tenantId = useAuth((s) => s.session?.tenantId ?? null);
+  // PDF upload is a per-business switch the super admin turns on (feature menu_pdf); until access has loaded the
+  // tile shows and the server has the last word (MENU_PDF_OFF)
+  const pdfAllowed = hasAccess(useAccessInfo(), { feature: 'menu_pdf' }) !== false;
   const reviewedResult = useRef<MenuScanResult | null>(null);
   const [preparing, setPreparing] = useState(0);
   const [error, setError] = useState<ScanError | null>(null);
@@ -63,6 +68,7 @@ function MenuScanFlow() {
     applyVeg: settings?.business_type !== 'retail',
   }));
   const [importing, setImporting] = useState(false);
+  const [importProgress, setImportProgress] = useState<ImportProgress | null>(null);
   const [result, setResult] = useState<{ created: number; skipped: string[] } | null>(null);
   const [existingNames, setExistingNames] = useState<Set<string>>(() => existingNameSet(useData.getState().products));
   const [existingCategories, setExistingCategories] = useState<string[]>(() => useData.getState().categories.filter((c) => c.is_active).map((c) => c.name));
@@ -203,21 +209,24 @@ function MenuScanFlow() {
     if (!items.length) return;
     setImporting(true);
     try {
-      let created = 0;
-      const skipped: string[] = [];
-      for (let i = 0; i < items.length; i += 500) {
-        const r = await catalogApi.bulkImport(items.slice(i, i + 500), options.printToKitchen);
-        created += r.created;
-        skipped.push(...r.skipped);
-      }
-      setResult({ created, skipped });
+      const r = await importInChunks(items, options.printToKitchen, existingNames, setImportProgress);
+      setResult({ created: r.created, skipped: r.skipped });
       setStep('done');
       clearMenuScan(); // imported: the background scan is finished with
       void syncNow();
     } catch (e) {
-      toast.error(describeError(e).message);
+      const partial = e instanceof ImportStopped ? e.partial : null;
+      const cause = e instanceof ImportStopped ? e.cause : e;
+      if (partial?.onMenu.size) {
+        // What did get added is now on the menu: untick it, so "Add" again sends only the rest
+        setRows((list) => list.map((row) => (partial.onMenu.has(normName(row.name)) ? { ...row, include: false, existing: true } : row)));
+        setExistingNames((names) => new Set([...names, ...partial.onMenu]));
+        void syncNow();
+      }
+      toast.error(importErrorMessage(cause, partial?.onMenu.size ?? 0, items.length));
     } finally {
       setImporting(false);
+      setImportProgress(null);
     }
   };
 
@@ -331,7 +340,7 @@ function MenuScanFlow() {
                     <AddTile icon="images-outline" label={Platform.OS === 'web' ? tr('catalog.scan_MenuScanScreen.choose_photos') : tr('catalog.scan_MenuScanScreen.from_gallery')} onPress={() => void addPhotos('library')} primary={Platform.OS === 'web'} />
                   </>
                 ) : null}
-                {!photos.length && !preparing ? (
+                {pdfAllowed && !photos.length && !preparing ? (
                   <AddTile icon="document-text-outline" label={tr('catalog.scan_pdf.upload_pdf')} onPress={() => void addPdf()} />
                 ) : null}
               </View>
@@ -340,7 +349,7 @@ function MenuScanFlow() {
               ) : (
                 <Text variant="small" tone="subtle">
                   {tr('catalog.scan_MenuScanScreen.one_photo_per_page_jpeg_png_webp_or_heic', { MAX_PHOTOS })}
-                  {photos.length ? '' : ` ${tr('catalog.scan_pdf.or_pdf', { pages: MAX_PDF_PAGES })}`}
+                  {photos.length || !pdfAllowed ? '' : ` ${tr('catalog.scan_pdf.or_pdf', { pages: MAX_PDF_PAGES })}`}
                 </Text>
               )}
             </Card>
@@ -366,7 +375,7 @@ function MenuScanFlow() {
 
       {shownStep === 'review' ? (
         <ReviewStep rows={rows} setRows={setRows} scan={scan} settings={settings} options={options} setOptions={setOptions}
-          importing={importing} onImport={doImport} onRescan={restart} />
+          importing={importing} importProgress={importProgress} onImport={doImport} onRescan={restart} />
       ) : null}
 
       <TopDialogHost />
@@ -375,6 +384,13 @@ function MenuScanFlow() {
       ) : null}
     </Screen>
   );
+}
+
+/** Adding the items failed: say what happened to them, never "the menu could not be read" (it was read). */
+function importErrorMessage(e: unknown, added: number, total: number): string {
+  if (added > 0) return tr('catalog.scan_import.stopped_part', { added, total });
+  if (isConnectionProblem(e)) return tr('catalog.scan_import.stopped_offline');
+  return tr('catalog.scan_import.stopped_error', { reason: errorMessage(e) });
 }
 
 function describeError(e: unknown): ScanError {
@@ -386,7 +402,7 @@ function describeError(e: unknown): ScanError {
     if (e.network) return { title: tr('catalog.scan_MenuScanScreen.cannot_reach_brand', { brand: brand.name }), message: tr('catalog.scan_MenuScanScreen.reading_a_menu_photo_needs_an_internet_2'), icon: 'cloud-offline-outline' };
     if (e.status === 429) return { title: tr('catalog.scan_MenuScanScreen.too_many_scans'), message: tr('catalog.scan_MenuScanScreen.you_have_scanned_several_times_in_the'), icon: 'hourglass-outline' };
     if (e.status === 400 || e.status === 413 || e.status === 422) return { title: tr('catalog.scan_MenuScanScreen.this_photo_could_not_be_used'), message: e.message || tr('catalog.scan_MenuScanScreen.use_clear_jpeg_png_webp_or_heic_photos'), icon: 'image-outline' };
-    if (e.status === 401 || e.status === 403) return { title: tr('catalog.scan_MenuScanScreen.not_allowed'), message: e.message, icon: 'lock-closed-outline' };
+    if (e.status === 401 || e.status === 403) return { title: tr('catalog.scan_MenuScanScreen.not_allowed'), message: errorMessage(e), icon: 'lock-closed-outline' };
     return { title: tr('catalog.scan_MenuScanScreen.could_not_read_the_menu'), message: e.message || tr('catalog.scan_MenuScanScreen.something_went_wrong_please_try_again'), icon: 'alert-circle-outline' };
   }
   return { title: tr('catalog.scan_MenuScanScreen.could_not_read_the_menu'), message: errorMessage(e), icon: 'alert-circle-outline' };

@@ -145,3 +145,18 @@ async def test_table_waiter_assignment_and_attribution(client, fresh_tenant):
     assert order["waiter_name"] == "Test waiter"
     resp = await client.put(f"/api/v1/tables/{table['id']}", headers=owner, json={"assigned_staff_id": None})
     assert resp.json()["assigned_staff_id"] is None
+
+@pytest.mark.asyncio
+async def test_pdf_menu_upload_is_off_until_the_super_admin_turns_it_on(client, fresh_tenant, super_admin):
+    tenant_id = fresh_tenant["tenant_id"]
+    owner = fresh_tenant["headers"]
+    pdf = {"files": ("menu.pdf", b"%PDF-1.4 not a real menu", "application/pdf")}
+    assert "menu_pdf" not in (await client.get("/api/v1/access/me", headers=owner)).json()["features"]
+    resp = await client.post("/api/v1/ai/menu/jobs", headers={**owner, **random_client_ip()}, files=pdf)
+    assert resp.status_code == 403 and resp.json()["error"]["code"] == "MENU_PDF_OFF"
+
+    resp = await client.put(f"/api/v1/platform/businesses/{tenant_id}", headers=super_admin, json={"feature_overrides": {"menu_pdf": True}})
+    assert resp.status_code == 200, resp.text
+    assert "menu_pdf" in (await client.get("/api/v1/access/me", headers=owner)).json()["features"]
+    resp = await client.post("/api/v1/ai/menu/jobs", headers={**owner, **random_client_ip()}, files=pdf)
+    assert resp.status_code == 400  # past the switch: this file just isn't a readable PDF

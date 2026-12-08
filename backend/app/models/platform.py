@@ -1,6 +1,6 @@
 """Platform-level tables managed by the Tallyko super admin (not tenant data, no RLS)."""
 import uuid
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, JSON, Numeric, String, Text
+from sqlalchemy import BigInteger, Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from app.models.base import Base, created_at_column, updated_at_column, uuid_pk
 
@@ -83,6 +83,25 @@ class PlatformSetting(Base):
 
     key = Column(String, primary_key=True)
     value = Column(JSON, nullable=True)
+    updated_at = updated_at_column()
+
+class AlertVoice(Base):
+    """A Piper text-to-speech voice for the spoken kitchen/floor alerts, uploaded by the super admin (platform-wide).
+    The model files live on the `alert_voices` volume as `<id>.onnx` + `<id>.onnx.json`. Which one is live is the platform
+    setting `alert_voice` (services/alert_voice.py); every restaurant's devices use the live one."""
+    __tablename__ = "alert_voices"
+
+    id = uuid_pk()
+    name = Column(String(80), nullable=False)
+    language = Column(String(20), nullable=True)  # from the model config, e.g. "hi_IN"
+    sample_rate = Column(Integer, nullable=True)
+    num_speakers = Column(Integer, nullable=False, default=1, server_default="1")
+    speaker_id = Column(Integer, nullable=True)  # multi-speaker models: which one
+    speed = Column(Float, nullable=False, default=1.0, server_default="1")  # 1 = the model's own pace
+    size_bytes = Column(BigInteger, nullable=False, default=0, server_default="0")
+    uploaded_by = Column(String(255), nullable=True)
+    last_live_at = Column(DateTime, nullable=True)
+    created_at = created_at_column()
     updated_at = updated_at_column()
 
 class OwnerRequest(Base):

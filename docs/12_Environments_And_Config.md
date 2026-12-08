@@ -28,7 +28,7 @@ Code checks `ENVIRONMENT` only where behaviour must differ: production refuses i
 
 ### Backend settings (`backend/app/core/config.py`)
 
-`ENVIRONMENT`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ACCESS_TOKEN_EXPIRE_MINUTES` (720), `REFRESH_TOKEN_EXPIRE_DAYS` (30), `CORS_ORIGINS`, `TRUST_PROXY`, `TIMEZONE`, `MAX_UPLOAD_MB`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_SSL`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `EMAIL_WORKER_ENABLED`, `JOB_SCHEDULER_ENABLED`, `PUBLIC_APP_URL`, `LOG_DIR`.
+`ENVIRONMENT`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ACCESS_TOKEN_EXPIRE_MINUTES` (720), `REFRESH_TOKEN_EXPIRE_DAYS` (30), `CORS_ORIGINS`, `TRUST_PROXY`, `TIMEZONE`, `MAX_UPLOAD_MB`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_SSL`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `EMAIL_WORKER_ENABLED`, `JOB_SCHEDULER_ENABLED`, `PUBLIC_APP_URL`, `LOG_DIR`, `TTS_URL` (alert voice service; empty = devices use their own voice; compose sets `http://tts:5000`), `VOICE_DIR` (uploaded voices, `/data/voices`).
 
 - Development defaults come from `docker-compose.yml` (`SMTP_HOST=mailpit`, port 1025).
 - Production: the prod compose sets database, Redis, JWT, CORS, timezone, workers, `SMTP_*` and `PUBLIC_APP_URL` (default `https://$DOMAIN`) from `.env`. Without `SMTP_HOST`, emails are logged as `skipped`.

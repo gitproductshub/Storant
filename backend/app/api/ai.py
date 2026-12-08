@@ -17,6 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.core.rate_limit import rate_limit
 from app.core.security import TokenData, get_current_user
 from app.services import menu_jobs, menu_ocr, menu_pdf
+from app.services.access import entitlements
 
 logger = logging.getLogger("tallyko")
 
@@ -130,6 +131,12 @@ async def start_menu_scan(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Choose menu photos or a PDF.")
 
     if any(_is_pdf(f) for f in files):
+        if "menu_pdf" not in (await entitlements(current_user.tenant_id))["features"]:
+            logger.info("[AI] Menu PDF refused: PDF upload is off for this business", extra=log_extra)
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={
+                "code": "MENU_PDF_OFF",
+                "message": "Reading a menu from a PDF isn't turned on for your business. Upload photos of the menu instead.",
+            })
         if len(files) != 1:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Upload one PDF at a time, without photos.")
         file = files[0]

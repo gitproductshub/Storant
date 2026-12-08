@@ -28,7 +28,7 @@ When behaviour changes, the spec and its diagram change in the same commit.
 2. [03 Multi-tenancy](./03_Multi_Vendor_Architecture.md) → [04 Data model](./04_Data_Model.md) → [10 Security & auth](./10_Security_And_Auth.md) → [05 API](./05_API_Design.md)
 3. [06 App architecture](./06_Mobile_App_Architecture.md) → [07 Offline sync](./07_Offline_Sync_Strategy.md) → [20 High-volume UX](./20_High_Volume_UX.md)
 4. [15 Onboarding](./15_Developer_Onboarding.md) → [19 Migrations](./19_Database_Migrations.md) → [08 Docker](./08_Docker_And_Deployment.md)
-5. Feature specs [001](./features/001_Auth_And_Tenant_Setup.md) to [020](./features/020_Role_Dashboards.md) in order
+5. Feature specs [001](./features/001_Auth_And_Tenant_Setup.md) to [021](./features/021_Alert_Voice.md) in order
 
 ## Part 1: Architecture and operations
 
@@ -81,6 +81,7 @@ When behaviour changes, the spec and its diagram change in the same commit.
 | [018_Subscriptions_Demo_And_Sessions.md](./features/018_Subscriptions_Demo_And_Sessions.md) | Demo, paid and development access, lock and renewal, daily check, devices |
 | [019_Owner_Watch_No_Deletes_And_Menu_History.md](./features/019_Owner_Watch_No_Deletes_And_Menu_History.md) | Owner's watch, nothing deleted, Tallyko-only corrections, menu versions, GSTIN rule |
 | [020_Role_Dashboards.md](./features/020_Role_Dashboards.md) | Home for every role: widgets by permission, plan dashboard features, landing, kitchen voice on Home |
+| [021_Alert_Voice.md](./features/021_Alert_Voice.md) | Super admin sets the voice of the spoken alerts for every restaurant (Piper TTS), roll back, device-voice fallback |
 | [Printing.md](./features/Printing.md) | Bluetooth / BLE / Web Bluetooth / print-dialog printing on every platform |
 
 ## Diagrams

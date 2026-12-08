@@ -41,6 +41,7 @@ const NAV: AdminNavItem[] = [
   { key: 'offers', get label() { return t('admin.AdminLayout.subscription_offers'); }, short: 'Offers', href: '/admin/offers', icon: 'pricetags-outline', iconActive: 'pricetags' },
   { key: 'plans', get label() { return t('admin.AdminLayout.plans_features'); }, short: 'Plans', href: '/admin/plans', icon: 'layers-outline', iconActive: 'layers', tab: true },
   { key: 'tax', get label() { return t('common.gst_rate_library'); }, short: 'GST', href: '/admin/tax', icon: 'receipt-outline', iconActive: 'receipt' },
+  { key: 'voice', get label() { return t('admin.AdminLayout.voice_alerts'); }, short: 'Voice', href: '/admin/voice', icon: 'mic-outline', iconActive: 'mic' },
   { key: 'settings', get label() { return t('admin.AdminLayout.platform_settings'); }, short: 'Settings', href: '/admin/settings', icon: 'settings-outline', iconActive: 'settings' },
   { key: 'audit', get label() { return t('admin.AdminLayout.audit_log'); }, short: 'Audit', href: '/admin/audit', icon: 'time-outline', iconActive: 'time' },
 ];

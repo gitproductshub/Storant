@@ -328,8 +328,8 @@ async def bulk_import(data: BulkImportRequest, access: Access = Depends(require(
         created += 1
         new_products.append(product)
     await db.flush()
-    for product in new_products:
-        await menu_history.record(db, tenant_id, product, access, change="Created (menu import)")
+    for product in new_products:  # brand-new items: no earlier version to look up
+        await menu_history.record(db, tenant_id, product, access, change="Created (menu import)", previous=None)
     await db.commit()
     logger.info(f"[Catalog] Bulk import created {created}, skipped {len(skipped)}", extra={"tenant_id": tenant_id})
     return {"created": created, "skipped": skipped}
@@ -401,8 +401,14 @@ async def bulk_products(data: BulkProducts, access: Access = Depends(require("me
     found = {p.id for p in products}
     skipped = [{"id": str(pid), "reason": "Not found"} for pid in data.product_ids if pid not in found]
     updated = 0
+    # Newest version of every item in one query; items without one get version 1 (their state before this edit)
+    latest = await menu_history.latest_many(db, found)
     for product in products:
-        await menu_history.ensure_baseline(db, tenant_id, product)
+        if product.id not in latest:
+            latest[product.id] = menu_history.baseline(tenant_id, product)
+            db.add(latest[product.id])
+    changed = []
+    for product in products:
         old_base = Decimal(product.base_price)
         if data.action.startswith("price_"):
             value = Decimal(str(data.value))
@@ -441,8 +447,10 @@ async def bulk_products(data: BulkProducts, access: Access = Depends(require("me
             product.is_active = False
         elif data.action == "restore":
             product.is_active = True
-        await db.flush()
-        await menu_history.record(db, tenant_id, product, access)
+        changed.append(product)
+    await db.flush()
+    for product in changed:
+        await menu_history.record(db, tenant_id, product, access, previous=latest[product.id])
         updated += 1
     await db.commit()
     logger.info(f"[Catalog] Bulk {data.action}: {updated} updated, {len(skipped)} skipped", extra={"tenant_id": tenant_id})

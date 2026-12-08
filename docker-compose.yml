@@ -47,6 +47,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - alert_voices:/data/voices   # Piper voice models uploaded in the super admin console (shared with tts)
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://postgres:password_to_change_in_prod@db:5432/tallyko_shared}
@@ -63,6 +64,9 @@ services:
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-no-reply@storant.local}
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8081}
+      # Spoken alerts in the voice the super admin set live (Piper TTS service below); empty = devices use their own voice
+      TTS_URL: ${TTS_URL:-http://tts:5000}
+      VOICE_DIR: /data/voices
       # Bind-mount change events don't cross from Windows/macOS into Linux; poll so --reload sees edits
       WATCHFILES_FORCE_POLLING: "true"
     depends_on:
@@ -76,6 +80,14 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+
+  tts:
+    # Piper text-to-speech for the Hindi kitchen/floor alerts. Internal only (the API calls it); no published port.
+    build:
+      context: ./tts
+    restart: unless-stopped
+    volumes:
+      - alert_voices:/voices:ro
 
   mailpit:
     # Catches every email the app sends in development; nothing leaves your machine
@@ -154,5 +166,6 @@ services:
 volumes:
   pg_data:
   redis_data:
+  alert_voices:
   android_gradle:
   android_keystore:

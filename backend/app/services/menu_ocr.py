@@ -234,6 +234,22 @@ _ADDRESS_WORD_RE = re.compile(
     re.I,
 )
 _ADDRESS_STRONG_RE = re.compile(r"^\s*(near|opp|opposite|address|add)\b|\b\d{6}\b", re.I)
+# Page numbers: "Page 2 of 10", "Hotel X • Page 3", "Pg. 4", "- 5 -". Never a dish ("Page 1 of" ₹10).
+_PAGE_RE = re.compile(
+    r"\bpage\s*(?:no\.?\s*)?\d{1,3}\b|^\s*pg\.?\s*\d{1,3}\s*$|^\s*[-–—]\s*\d{1,3}\s*[-–—]\s*$|\b\d{1,3}\s+of\s+\d{1,3}\s*$",
+    re.I,
+)
+
+# Veg / non-veg marks printed before (or after) a dish name: "● Paneer Tikka", "▲ Chicken 65". A legend on the
+# menu ("Veg ● Non-Veg ▲") says which is which; without one, triangles (FSSAI non-veg) and red/brown dots mean
+# non-veg, green dots veg, and plain dots veg only when the same menu also marks non-veg dishes.
+_NONVEG_MARKS = set("▲△▴▵▼▽🔺🔻🔴🟥🟤🟫")
+_VEG_MARKS = set("🟢🟩")
+_DOT_MARKS = set("●○◉◎⬤◦")
+_OTHER_MARKS = set("■□▪▫◆◇♦◈★☆✦✧✪❖►▶▷◀◁✱✲✳❋")
+_MARKS = _NONVEG_MARKS | _VEG_MARKS | _DOT_MARKS | _OTHER_MARKS
+_MARK_CLASS = "".join(sorted(_MARKS))
+_LEGEND_TOKEN_RE = re.compile(rf"\bnon[\s-]*veg(?:etarian)?\b|\bveg(?:etarian)?\b|[{re.escape(_MARK_CLASS)}]", re.I)
 
 _THOUSANDS_RE = re.compile(r"(?<![\d,.])(\d),(\d{3})(?![\d,])")
 _CURRENCY_PREFIX_RE = re.compile(r"(?:₹|\b(?:rs|inr)(?![a-z]))[\s.:\-]*(?=[\dOoIl])", re.I)
@@ -247,6 +263,7 @@ _ORPHAN_DASH_RE = re.compile(r"(?<=\s)[-–—]+(?=\s)")
 _SERIAL_RE = re.compile(r"^\s*\(?\d{1,3}\s*[.)]\s+")
 _PRICE_TOKEN_RE = re.compile(r"[0-9OoIl]{1,5}(?:\.[0-9Oo]{1,2})?")
 _CUR_MARK = "₹"
+_PLUS_PRICE_RE = re.compile(r"\+[1-9]\d{0,3}")
 
 
 @dataclass
@@ -280,6 +297,7 @@ class _Tok:
     box: int
     value: Optional[float] = None
     cur: bool = False
+    plus: bool = False  # "+20": an add-on over the row's own price (table of options)
 
 
 @dataclass
@@ -294,6 +312,10 @@ class _Row:
     kind: str = "noise"  # "priced" | "text" | "labels" | "prices" (a price alone) | "noise"
     weak: bool = False  # the price is a number inside the name's own text ("Chicken 65")
     full_name: str = ""  # the name with that number, used when a price turns up on the line below
+    mark: str = ""  # veg / non-veg symbol printed with the name ("●", "▲")
+    variant_names: List[str] = field(default_factory=list)  # from a "Half 340 / Full 620" line below
+    name_before: str = ""  # the start of the dish's name, printed on the line above
+    name_after: str = ""  # the rest of the dish's name, printed on the line below
 
     @property
     def cy(self) -> float:
@@ -345,6 +367,8 @@ def _tokenize_box(box: _Box) -> List[_Tok]:
             toks.append(_Tok("cur", piece, x, box.idx))
         elif piece == "/":
             toks.append(_Tok("sep", piece, x, box.idx))
+        elif _PLUS_PRICE_RE.fullmatch(piece):
+            toks.append(_Tok("price", piece, x, box.idx, value=float(piece[1:]), plus=True))
         else:
             value = _parse_price_value(piece)
             if value is not None:
@@ -372,6 +396,8 @@ def _is_noise_text(text: str) -> bool:
     if _PHONE_RE.search(t) or _GSTIN_RE.search(t) or _LICENSE_RE.search(t) or _WEB_RE.search(t):
         return True
     if _PHONE_WORD_RE.search(t) and re.search(r"\d{4,}", t.replace(" ", "")):
+        return True
+    if _PAGE_RE.search(t):
         return True
     if _TIME_RE.search(t) or _YEAR_RE.search(t) or _TAX_RE.search(t):
         return True
@@ -405,6 +431,7 @@ def _clean_name(text: str) -> str:
     t = re.sub(r"(?<=[a-z]{2})(?=[A-Z][a-z])", " ", t)
     t = re.sub(r"(?<=[A-Za-z]{3})(?=\d)", " ", t)  # "Lassi250ml" -> "Lassi 250ml"
     t = re.sub(r"(?<=[A-Za-z])\(", " (", t)  # "Sambhar(2 pcs)" -> "Sambhar (2 pcs)"
+    t = "".join(c for c in t if c not in _MARKS)  # "● Paneer Tikka": the veg mark isn't part of the name
     t = re.sub(r"\s+", " ", t).strip()
     t = t.strip(" .,:;-_*|•·~=>/\\'\"")
     if t.endswith("(") or (t.count("(") > t.count(")") and t.rstrip().endswith("(")):
@@ -442,6 +469,11 @@ def _box_has_price(box: _Box) -> bool:
     return any(t.kind == "price" for t in _tokenize_box(box))
 
 
+def _is_price_only(box: _Box) -> bool:
+    toks = _tokenize_box(box)
+    return any(t.kind == "price" for t in toks) and all(t.kind != "word" for t in toks)
+
+
 def _is_name_like(box: _Box) -> bool:
     words = [w for w in re.findall(r"[A-Za-z]+", box.text)]
     if _letters(box.text) < 3 or not words:
@@ -454,7 +486,7 @@ def _is_name_like(box: _Box) -> bool:
     return not all(w.lower() in VARIANT_LABELS or w.lower() in HEADER_WORDS for w in words)
 
 
-def _split_columns(boxes: List[_Box], image_width: Optional[float]) -> List[List[_Box]]:
+def _split_columns(boxes: List[_Box], image_width: Optional[float], strict: bool = False) -> List[List[_Box]]:
     """Split side-by-side menu columns at vertical gutters.
 
     A gutter is a wide vertical strip covered by (almost) no boxes. To avoid splitting a single menu
@@ -511,6 +543,8 @@ def _split_columns(boxes: List[_Box], image_width: Optional[float]) -> List[List
             and names_right >= 2
             # a price column with the page title straddling it isn't a column of dishes
             and names_right >= 0.3 * len(right)
+            # strict (part of a page): a column of a price table ("BUTTER" over "+20 +20 +20") is mostly prices
+            and (not strict or names_right >= sum(1 for b in right if _is_price_only(b)))
         ):
             splits.append(g)
             left_edge = g
@@ -519,6 +553,29 @@ def _split_columns(boxes: List[_Box], image_width: Optional[float]) -> List[List
     edges = [-math.inf] + splits + [math.inf]
     columns = [[b for b in boxes if edges[k] <= b.cx < edges[k + 1]] for k in range(len(edges) - 1)]
     return [c for c in columns if c]
+
+
+def _split_bands(boxes: List[_Box], image_width: Optional[float]) -> List[List[_Box]]:
+    """Designed menus put blocks side by side in only part of the page ("Raita & Papad" beside "Terms &
+    Conditions", under a section that spans the width), so no gutter runs down the whole page. Cut the page
+    at wide empty bands and look for columns in each part; used only when some part has columns."""
+    med_h = statistics.median(b.h for b in boxes)
+    bands: List[List[_Box]] = []
+    bottom = -math.inf
+    for b in sorted(boxes, key=lambda b: b.y0):
+        if not bands or b.y0 - bottom > 2.0 * med_h:
+            bands.append([])
+        bands[-1].append(b)
+        bottom = max(bottom, b.y1)
+    if len(bands) < 2:
+        return [boxes]
+    out: List[List[_Box]] = []
+    split = False
+    for band in bands:
+        cols = _split_columns(band, image_width, strict=True)
+        split = split or len(cols) > 1
+        out.extend(cols)
+    return out if split else [boxes]
 
 
 def _group_rows(boxes: List[_Box]) -> List[List[_Box]]:
@@ -556,7 +613,7 @@ def _label_tolerance(labels: List[Tuple[str, float]], row_h: float) -> float:
 def _parse_row(boxes: List[_Box], labels: List[Tuple[str, float]]) -> _Row:
     """Turn one visual row into a name + trailing prices (or a variant-label header / plain text)."""
     raw = " ".join(b.text.strip() for b in boxes)
-    row = _Row(boxes=boxes, raw=raw)
+    row = _Row(boxes=boxes, raw=raw, mark=_row_mark(boxes))
     kept = [b for b in boxes if not _is_noise_text(b.text)]
     if not kept:
         return row
@@ -647,7 +704,14 @@ def _parse_row(boxes: List[_Box], labels: List[Tuple[str, float]]) -> _Row:
     name = _clean_name(" ".join(t.text for t in name_toks if t.kind != "cur"))
     used_idx = {t.box for t in name_toks} | {t.box for t in accepted}
     row.used = [b for b in kept if b.idx in used_idx] or kept
-    row.prices = [(t.value, t.x) for t in reversed(accepted)]
+    row.prices = []
+    base: Optional[float] = None
+    for t in reversed(accepted):  # left to right; "124 +20 +30": Butter Dosa is 124 + 20
+        if t.plus and base is not None:
+            row.prices.append((round(base + t.value, 2), t.x))
+        else:
+            base = t.value if not t.plus else base
+            row.prices.append((t.value, t.x))
     # "Chicken 65": the only number is part of the name's own text. Kept as the price, but a price printed
     # just below (card-style menus) wins and the number goes back into the name.
     row.weak = bool(accepted) and not any(strong(t) for t in accepted)
@@ -663,7 +727,20 @@ def _parse_row(boxes: List[_Box], labels: List[Tuple[str, float]]) -> _Row:
         return row
     row.name = name
     row.kind = "priced" if row.prices else "text"
+    if row.kind == "text" and name[0] in "([":
+        row.kind = "note"  # "( ADD MULTIPLE OPTIONS)", "(Served with chutney)": a note, never a dish or a heading
     return row
+
+
+def _row_mark(boxes: List[_Box]) -> str:
+    """The veg / non-veg symbol at the start or end of a row's text ("● Paneer Tikka", "Chicken 65 ▲")."""
+    for b in boxes:
+        t = b.text.strip()
+        if t and t[0] in _MARKS:
+            return t[0]
+        if t and t[-1] in _MARKS:
+            return t[-1]
+    return ""
 
 
 def _variant_labels(prices: List[Tuple[float, float]], labels: List[Tuple[str, float]]) -> List[str]:
@@ -681,7 +758,10 @@ def _variant_labels(prices: List[Tuple[float, float]], labels: List[Tuple[str, f
 
 def _looks_like_heading(name: str) -> bool:
     words = name.split()
-    return 1 <= len(words) <= 5 and len(name) <= 40 and not name[0].islower() and not name.endswith(".")
+    return (
+        1 <= len(words) <= 5 and len(name) <= 40 and not name[0].islower() and not name.endswith(".")
+        and name[0] not in "([" and name.count(")") <= name.count("(")  # "Onion, Pickles)": the end of a description
+    )
 
 
 def _looks_like_item_name(name: str) -> bool:
@@ -694,11 +774,17 @@ def _is_all_caps(text: str) -> bool:
     return len(letters) >= 2 and all(c.isupper() for c in letters)
 
 
-def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Optional[float] = None) -> Dict[str, Any]:
+def parse_menu(
+    ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Optional[float] = None, exact: bool = False
+) -> Dict[str, Any]:
     """Parse RapidOCR output (``[[box, text, score], ...]``) into menu items.
 
+    ``exact``: the boxes come from a PDF's text, so font sizes are exact (a heading only slightly bigger than the
+    dishes is still a heading); OCR boxes vary a little in height.
+
     Returns ``{"items": [...], "categories": [...], "lines": [...], "warnings": [...]}`` where each item is
-    ``{"name", "price", "category", "variants": [{"name", "price"}], "confidence"}``.
+    ``{"name", "price", "category", "variants": [{"name", "price"}], "confidence", "is_veg", "mark"}``
+    (``is_veg``: from a veg / non-veg symbol printed with the name, else None; ``mark``: that symbol).
     """
     boxes: List[_Box] = []
     raw_points: List[List[Tuple[float, float]]] = []
@@ -719,23 +805,37 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
 
     boxes = _deskew(boxes, raw_points)
     columns = _split_columns(boxes, image_width)
+    banded = False
+    if len(columns) == 1:
+        columns = _split_bands(boxes, image_width)
+        banded = len(columns) > 1
 
     lines: List[str] = []
     items: List[Dict[str, Any]] = []
     category: Optional[str] = None
     labels: List[Tuple[str, float]] = []
     section_active = False
+    skip: set = set()
 
     for column in columns:  # left to right; category/labels carry over (newspaper-style flow)
+        if banded:
+            section_active = False  # a block beside the dishes ("Terms & Conditions") isn't more dishes
         rows = [_parse_row(row_boxes, []) for row_boxes in _group_rows(column)]
         lines.extend(r.raw for r in rows)
         rows = _attach_loose_prices(rows)
+        rows = _attach_variant_lines(rows)
+        rows = _table_headers(rows)
+        rows = _attach_option_rows(rows)
+        rows = _join_wrapped(rows)
 
-        significant = [r for r in rows if r.kind not in ("noise", "prices")]
+        significant = [r for r in rows if r.kind not in ("noise", "prices", "note")]
         stats = _column_stats(significant)
+        stats["exact"] = exact
         for pos, row in enumerate(significant):
             prev = significant[pos - 1] if pos > 0 else None
             nxt = significant[pos + 1] if pos + 1 < len(significant) else None
+            if id(row) in skip:
+                continue
             if row.kind == "labels":
                 # "Half Full" header (optionally after a heading on the same row): applies to the rows
                 # below until the next heading or header.
@@ -743,11 +843,15 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
                 if row.name and _looks_like_heading(row.name):
                     category = row.name
                 section_active = True
+            elif row.kind == "priced" and _is_price_note(row, prev, stats):
+                continue  # "Pineapple raita — from ₹90" under a dish: a note in small print, not a dish
             elif row.kind == "priced":
-                if labels:
+                if labels and not row.variant_names:
                     # Re-parse knowing the label columns, so prices aligned under them become variants.
+                    joined = (row.name_before, row.name_after)
                     row = _parse_row(row.boxes, labels)
                     row.ctx_labels = labels
+                    row.name_before, row.name_after = joined
                 items.extend(_split_inline_items(_make_item(row, category)))
                 section_active = True
             elif (
@@ -776,11 +880,28 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
                 section_active = True
             elif nxt is not None and nxt.kind == "text" and _is_all_caps(row.raw) and _is_all_caps(nxt.raw):
                 continue  # restaurant name / super-heading stacked above a heading
+            elif (
+                nxt is not None
+                and nxt.kind == "text"
+                and pos + 2 < len(significant)
+                and significant[pos + 2].kind in ("priced", "labels")
+                and _looks_like_heading(row.name)
+                and row.h >= 1.3 * stats["item_h"]
+                and len(nxt.name.split()) >= 4
+                and nxt.h < row.h
+            ):
+                # A big heading over a tagline ("Burger" / "Kick Your Good Time With Burger"): the tagline isn't a dish
+                category = row.name
+                labels = []
+                section_active = True
+                skip.add(id(nxt))
+            elif exact and nxt is not None and nxt.kind == "priced" and prev is not None:
+                continue  # in a PDF every price is read: a line without one right above dishes is a sub-heading
             elif section_active and _looks_like_item_name(row.name) and not _is_description(row, prev, stats):
                 items.append(_make_item(row, category))  # item whose price was not read
             # else: title/preamble or a description line -> skipped (still present in "lines")
 
-    items = _dedupe(items)
+    items = _apply_veg_marks(_dedupe(items), lines, keep_mark=True)
     categories: List[str] = []
     for item in items:
         if item["category"] and item["category"] not in categories:
@@ -804,7 +925,7 @@ def _attach_loose_prices(rows: List[_Row]) -> List[_Row]:
     out: List[_Row] = []
     for row in rows:
         if row.kind == "prices":
-            near = [r for r in reversed(out) if r.kind != "noise"][:2]
+            near = [r for r in reversed(out) if r.kind not in ("noise", "note")][:2]
             target = near[0] if near else None
             # Skip a smaller-font description line between the dish and its price.
             if (
@@ -832,6 +953,274 @@ def _attach_loose_prices(rows: List[_Row]) -> List[_Row]:
     return out
 
 
+_VARIANT_PART_RE = re.compile(
+    r"^\s*([A-Za-z][A-Za-z .&'()+-]{0,30}?)\s*[:=\-–]?\s*(?:₹|rs\.?|inr)?\s*(\d{1,5}(?:\.\d{1,2})?)\s*(?:/-)?\s*$", re.I
+)
+
+
+def _variant_line(raw: str) -> Optional[List[Tuple[str, float]]]:
+    """"... charcoal grilled — Half 340 / Full 620" -> [("Half", 340), ("Full", 620)]; None for any other line."""
+    text = _THOUSANDS_RE.sub(r"\1\2", raw)
+    tail = re.split(r"\s[—–-]\s|:\s", text)[-1]
+    parts = [p for p in re.split(r"\s*[/|,]\s*", tail) if p.strip()]
+    if len(parts) < 2 or len(parts) > 6:
+        return None
+    out: List[Tuple[str, float]] = []
+    for part in parts:
+        m = _VARIANT_PART_RE.match(part)
+        if not m:
+            return None
+        label = re.sub(r"\s+", " ", m.group(1)).strip(" -:=")
+        value = _parse_price_value(m.group(2))
+        if value is None or _letters(label) < 2 or len(label.split()) > 3:
+            return None
+        out.append((_smart_case(label[0].upper() + label[1:]), value))
+    if len({label.lower() for label, _ in out}) != len(out):
+        return None
+    return out
+
+
+def _attach_variant_lines(rows: List[_Row]) -> List[_Row]:
+    """A line of prices with names under a dish ("Whole chicken, charcoal grilled — Half 340 / Full 620",
+    "Veg 130 / Chicken 160") gives that dish its options instead of becoming a dish itself."""
+    out: List[_Row] = []
+    for row in rows:
+        pairs = _variant_line(row.raw) if row.kind in ("priced", "text") and out else None
+        if pairs:
+            near = [r for r in reversed(out) if r.kind not in ("noise", "note")][:2]
+            target = near[0] if near else None
+            if (  # skip a description line between the dish and its prices
+                len(near) == 2 and near[0].kind == "text" and near[1].kind in ("text", "priced")
+                and near[0].h <= 0.85 * near[1].h
+            ):
+                target = near[1]
+            labels = [label for label, _ in pairs]
+            if (
+                target is not None
+                and target.kind in ("priced", "text")
+                and not target.variant_names
+                and row.cy - target.cy <= 4.0 * max(target.h, row.h)
+                and _looks_like_item_name(target.name)
+                and (
+                    row.h <= 0.9 * target.h  # small print under the dish
+                    or all(label.lower() in VARIANT_LABELS for label in labels)
+                    or all(label.split()[0].lower() in target.name.lower() for label in labels)
+                )
+            ):
+                x = target.prices[-1][1] if target.prices else max(b.x1 for b in row.boxes)
+                target.prices = [(value, x) for _, value in pairs]
+                target.variant_names = labels
+                target.kind = "priced"
+                target.weak = False
+                target.used = (target.used or target.boxes) + (row.used or row.boxes)
+                continue
+        out.append(row)
+    return out
+
+
+def _table_headers(rows: List[_Row]) -> List[_Row]:
+    """A row of short column titles over a table of prices ("REGULAR  BUTTER  CHEESE  AMUL GHEE  PODI" over
+    "Plain Dosa  124  +20  +30  +30  +40") names the price columns, like a "Half  Full" header does. A title
+    printed on two lines ("AMUL" over "GHEE") is one title."""
+    for k, row in enumerate(rows):
+        if row.kind != "text":
+            continue
+        cells = [b for b in row.boxes if not _is_noise_text(b.text)]
+        if len(cells) < 3 or any(_box_has_price(b) or len(b.text.split()) > 3 or _letters(b.text) < 2 for b in cells):
+            continue
+        cells.sort(key=lambda b: b.cx)
+        titles = {b.idx: b.text.strip() for b in cells}
+
+        def under(r: _Row) -> bool:  # a line holding only the rest of titles above
+            return r.kind == "text" and r.cy - row.cy <= 2.0 * row.h and all(
+                any(min(o.x1, b.x1) - max(o.x0, b.x0) > 0 for o in cells) for b in r.boxes
+            )
+
+        j = k + 1
+        rest: List[_Row] = []
+        while j < len(rows) and (rows[j].kind in ("noise", "note") or under(rows[j])):
+            if rows[j].kind == "text":
+                rest.append(rows[j])
+            j += 1
+        table = []
+        while j < len(rows) and rows[j].kind in ("priced", "noise") and len(table) < 6:
+            if rows[j].kind == "priced":
+                table.append(rows[j])
+            j += 1
+        if not table:
+            continue
+        xs = [b.cx for b in cells]
+        tol = max(0.5 * min(b - a for a, b in zip(xs, xs[1:])), row.h)
+        hit = set()
+        aligned_rows = 0
+        for r in table:
+            near = [min(range(len(xs)), key=lambda c: abs(xs[c] - x)) for _, x in r.prices if min(abs(c - x) for c in xs) <= tol]
+            hit.update(near)
+            aligned_rows += len(near) >= 2 and len(near) == len(r.prices)
+        if len(hit) < 3 or aligned_rows < max(1, len(table) // 2):
+            continue
+        for r in rest:
+            for b in r.boxes:
+                owner = max(cells, key=lambda o: min(o.x1, b.x1) - max(o.x0, b.x0))
+                titles[owner.idx] = f"{titles[owner.idx]} {b.text.strip()}"
+            r.kind = "noise"
+        row.labels = [
+            (VARIANT_LABELS.get(titles[b.idx].strip(".:()").lower()) or _clean_name(titles[b.idx]), b.cx) for b in cells
+        ]
+        row.name = ""
+        row.kind = "labels"
+    return rows
+
+
+_CONNECTOR_RE = re.compile(r"(?:\b(?:with|and|of|add|in|or|on)|[&+,])$", re.I)
+
+
+def _wrapped_next_to(a: _Row, b: _Row) -> bool:
+    """``b`` is the next printed line of ``a``: right below, same font, starting at the same left edge."""
+    h = max(a.h, b.h)
+    return (
+        0 < b.cy - a.cy <= 1.8 * h
+        and abs(min(x.x0 for x in a.boxes) - min(x.x0 for x in b.boxes)) <= 1.5 * h
+        and min(a.h, b.h) >= 0.85 * h
+    )
+
+
+def _join_wrapped(rows: List[_Row]) -> List[_Row]:
+    """A dish name printed over two lines is one dish: "Make Any Burger Combo Add" + "(Fries + ColdDrink)  99",
+    "Classic Walnut Brownie With  144" + "Vanilla Ice Cream", "All Matka Biryani Parcel  50" + "(Extra)"."""
+    real = [r for r in rows if r.kind != "noise"]
+    for a, b in zip(real, real[1:]):
+        if a.kind == "noise" or not _wrapped_next_to(a, b):
+            continue
+        if (
+            a.kind == "text" and b.kind == "priced" and not b.name_before
+            and (b.name[:1] in "([" or b.name[:1].islower()) and not a.name.endswith(".")
+        ):
+            b.name_before = a.name
+            b.used = (a.used or a.boxes) + (b.used or b.boxes)
+            a.kind = "noise"
+        elif a.kind == "priced" and not a.variant_names and not a.name_after and (
+            (b.kind == "text" and _CONNECTOR_RE.search(a.name) and _looks_like_item_name(b.name))
+            or (b.kind == "note" and len(b.name.split()) <= 2 and len(b.name) <= 16 and not a.name.endswith(")"))
+        ):
+            a.name_after = b.name
+            a.used = (a.used or a.boxes) + (b.used or b.boxes)
+            b.kind = "noise"
+    return rows
+
+
+_OPTION_PAIR_RE = re.compile(r"([A-Za-z][A-Za-z .&'-]{0,24}?)\s*(?:₹|\brs\.?)?\s*(\d{1,5}(?:\.\d{1,2})?)(?:\s*/-)?(?:\s+|$)", re.I)
+
+
+def _option_pairs(raw: str) -> Optional[List[Tuple[str, float]]]:
+    """"Aloo 264.00 Onion 279.00" -> [("Aloo", 264), ("Onion", 279)]; None unless the whole line is such pairs."""
+    text, pos, out = raw.strip(), 0, []
+    while pos < len(text):
+        m = _OPTION_PAIR_RE.match(text, pos)
+        if not m:
+            return None
+        label, value = m.group(1).strip(" .-"), _parse_price_value(m.group(2))
+        if value is None or _letters(label) < 2 or len(label.split()) > 3:
+            return None
+        out.append((_smart_case(label), value))
+        pos = m.end()
+    return out if len(out) >= 2 else None
+
+
+def _attach_option_rows(rows: List[_Row]) -> List[_Row]:
+    """Choices printed under a dish whose own line has no price: "CHUR-CHUR NAAN THALI", its contents, then
+    "Aloo 264.00  Onion 279.00" / "Paneer 289.00  Cheese 329.00" are that thali's options, not four dishes.
+    Only when a description sits between (a thali, a combo) or the choices are sizes ("Half 120  Full 220"),
+    so a heading over a grid of dishes stays a heading."""
+    target: Optional[_Row] = None
+    last: Optional[_Row] = None
+    for k, row in enumerate(rows):
+        if row.kind == "noise":
+            continue
+        pairs = _option_pairs(row.raw) if row.kind == "priced" else None
+        if pairs is None:
+            target = last = None
+            continue
+        if target is None or last is None or row.cy - last.cy > 2.0 * max(row.h, last.h):  # else: more of the same choices
+            target, described = None, False
+            back = [r for r in reversed(rows[:k]) if r.kind != "noise"][:4]
+            for r in back:
+                if r.kind == "note" or (r.kind == "text" and (r.name.count(")") > r.name.count("(") or r.name.count(",") >= 2)):
+                    described = True
+                    continue
+                if r.kind == "text" and _looks_like_item_name(r.name) and not r.variant_names:
+                    target = r
+                break
+            sizes = all(label.lower() in VARIANT_LABELS for label, _ in pairs)
+            if target is None or not (described or sizes) or row.cy - target.cy > 6.0 * max(target.h, row.h):
+                target = last = None
+                continue
+            target.prices, target.variant_names = [], []
+        x = max(b.x1 for b in row.boxes)
+        target.prices += [(value, x) for _, value in pairs]
+        target.variant_names += [label for label, _ in pairs]
+        target.kind = "priced"
+        target.used = (target.used or target.boxes) + (row.used or row.boxes)
+        row.kind = "noise"
+        last = row
+    return rows
+
+
+def _is_price_note(row: _Row, prev: Optional[_Row], stats: Dict[str, Any]) -> bool:
+    """A priced line in small print under a dish, its price away from the price column: a note
+    ("Boondi / Mix veg / Pineapple raita — from ₹90"), not a dish. In a PDF every price is read, so a number
+    inside a line's own text far from the price column ("Sizzler Serves 4*") is never a dish's price."""
+    if stats.get("price_x") is None or not row.prices:
+        return False
+    far = all(abs(x - stats["price_x"]) > 4 * stats["item_h"] for _, x in row.prices)
+    if stats.get("exact") and row.weak and far:
+        return True
+    if prev is None or prev.kind not in ("priced", "text"):
+        return False
+    return row.h <= 0.85 * stats["item_h"] and far
+
+
+def _legend(lines: List[str]) -> Dict[str, bool]:
+    """The menu's own key for its symbols: "Veg ● Non-Veg ▲" / "● Veg  ▲ Non-veg" -> {"●": True, "▲": False}."""
+    for line in lines:
+        toks = _LEGEND_TOKEN_RE.findall(line)
+        if len(toks) < 4:
+            continue
+        is_mark = [t[0] in _MARKS for t in toks]
+        word_first = not is_mark[0]
+        found: Dict[str, bool] = {}
+        for i in range(len(toks) - 1):
+            word, mark = (toks[i], toks[i + 1]) if word_first else (toks[i + 1], toks[i])
+            if (word_first and not is_mark[i] and is_mark[i + 1]) or (not word_first and is_mark[i] and not is_mark[i + 1]):
+                found.setdefault(mark, not word.lower().startswith("non"))
+        if True in found.values() and False in found.values():
+            return found
+    return {}
+
+
+def _apply_veg_marks(items: List[Dict[str, Any]], lines: List[str], keep_mark: bool = False) -> List[Dict[str, Any]]:
+    """Set ``is_veg`` from the symbol printed with each dish (see ``_NONVEG_MARKS``)."""
+    legend = _legend(lines)
+    marks = {item.get("mark") for item in items if item.get("mark")}
+    marks_nonveg = any(legend.get(m) is False or (m not in legend and m in _NONVEG_MARKS) for m in marks)
+    out = []
+    for item in items:
+        item = dict(item)
+        mark = item.get("mark") or ""
+        veg = item.get("is_veg")
+        if mark in legend:
+            veg = legend[mark]
+        elif mark in _NONVEG_MARKS:
+            veg = False
+        elif mark in _VEG_MARKS or (mark in _DOT_MARKS and marks_nonveg):
+            veg = True
+        item["is_veg"] = veg
+        if not keep_mark:
+            item.pop("mark", None)
+        out.append(item)
+    return out
+
+
 def _is_description(row: _Row, prev: Optional[_Row], stats: Dict[str, float]) -> bool:
     """A line describing the dish above ("Served hot with chutney"), not a dish of its own."""
     if prev is None or prev.kind not in ("priced", "text"):
@@ -851,7 +1240,9 @@ def _column_stats(rows: List[_Row]) -> Dict[str, float]:
     gaps = [b.cy - a.cy for a, b in zip(rows, rows[1:]) if b.cy > a.cy]
     pitch = statistics.median(gaps) if gaps else 1.6 * item_h
     caps = (sum(1 for r in priced if _is_all_caps(r.name)) / len(priced)) if priced else 0.0
-    return {"item_h": item_h, "pitch": pitch, "caps_items": caps}
+    price_xs = [r.prices[-1][1] for r in priced if r.prices]
+    price_x = statistics.median(price_xs) if len(price_xs) >= 3 else None
+    return {"item_h": item_h, "pitch": pitch, "caps_items": caps, "price_x": price_x}
 
 
 def _has_heading_signal(row: _Row, prev: Optional[_Row], stats: Dict[str, float]) -> bool:
@@ -860,21 +1251,29 @@ def _has_heading_signal(row: _Row, prev: Optional[_Row], stats: Dict[str, float]
         return True  # first row of the column, or right after a label header / heading
     if _is_all_caps(row.raw) and stats["caps_items"] < 0.5:
         return True  # "BEVERAGES" among mixed-case items
-    if row.h >= 1.15 * stats["item_h"]:
+    if row.h >= (1.08 if stats.get("exact") else 1.15) * stats["item_h"]:
         return True  # bigger font
     return (row.cy - prev.cy) >= 1.25 * stats["pitch"]  # extra space above
 
 
 def _make_item(row: _Row, category: Optional[str]) -> Dict[str, Any]:
     prices = row.prices
+    name = " ".join(p for p in (row.name_before, row.name, row.name_after) if p)
     variants: List[Dict[str, Any]] = []
     if len(prices) >= 2:
-        names = _variant_labels(prices, row.ctx_labels)
+        names = row.variant_names if len(row.variant_names) == len(prices) else _variant_labels(prices, row.ctx_labels)
         variants = [{"name": n, "price": p} for n, (p, _) in zip(names, prices)]
+        # "Tandoori Chicken (Half / Full)" with Half and Full prices: the options say it, the name needn't
+        options = re.search(r"\s*[(\[]([^()\[\]]*/[^()\[\]]*)[)\]]\s*$", name)
+        if options and {w.strip().lower() for w in options.group(1).split("/")} == {n.lower() for n in names}:
+            name = name[: options.start()].strip() or name
     price = max(p for p, _ in prices) if prices else None
     used = row.used or row.boxes
     confidence = round(sum(b.score for b in used) / len(used), 2) if used else 0.0
-    return {"name": row.name, "price": price, "category": category, "variants": variants, "confidence": confidence}
+    return {
+        "name": name, "price": price, "category": category, "variants": variants, "confidence": confidence,
+        "is_veg": None, "mark": row.mark,
+    }
 
 
 def _split_inline_items(item: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -917,7 +1316,7 @@ def merge_results(results: List[Dict[str, Any]]) -> Dict[str, Any]:
         items.extend(res["items"])
         lines.extend(res["lines"])
         warnings.extend(f"Image {n}: {w}" if multi else w for w in res["warnings"])
-    items = _dedupe(items)
+    items = _apply_veg_marks(_dedupe(items), lines)
     categories: List[str] = []
     for item in items:
         if item["category"] and item["category"] not in categories:

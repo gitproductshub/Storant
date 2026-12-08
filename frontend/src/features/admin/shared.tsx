@@ -87,6 +87,11 @@ export const ACTION_LABEL: Record<string, string> = {
   get 'records.unarchive'() { return t('admin.shared.restored_archived_bills'); },
   get 'records.delete'() { return t('admin.shared.permanently_deleted_bills'); },
   get 'owner_request.resolve'() { return t('admin.shared.handled_owner_request'); },
+  get 'voice.upload'() { return t('admin.shared.uploaded_alert_voice'); },
+  get 'voice.update'() { return t('admin.shared.changed_alert_voice'); },
+  get 'voice.live'() { return t('admin.shared.made_alert_voice_live'); },
+  get 'voice.rollback'() { return t('admin.shared.rolled_back_alert_voice'); },
+  get 'voice.delete'() { return t('admin.shared.deleted_alert_voice'); },
 };
 
 export function actionLabel(action: string): string {

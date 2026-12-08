@@ -122,7 +122,7 @@ export function upiLink(opts: { upiId: string; payee: string; amount: number | n
 
 /** Readable names for plan feature keys (unknown keys are shown title-cased). */
 const FEATURE_LABEL: Record<string, string> = {
-  get customers() { return t('subscription.format.customers_crm'); }, get inventory() { return t('common.inventory'); }, get loyalty() { return t('common.loyalty_points'); }, get menu_ocr() { return t('subscription.format.menu_from_a_photo'); }, get offers() { return t('common.offers_rewards'); },
+  get customers() { return t('subscription.format.customers_crm'); }, get inventory() { return t('common.inventory'); }, get loyalty() { return t('common.loyalty_points'); }, get menu_ocr() { return t('subscription.format.menu_from_a_photo'); }, get menu_pdf() { return t('subscription.format.menu_from_a_pdf'); }, get offers() { return t('common.offers_rewards'); },
   get reports() { return t('common.reports'); }, get advanced_reports() { return t('subscription.format.advanced_reports'); }, get email() { return t('common.customer_emails'); }, get kitchen() { return t('subscription.format.kitchen_display'); }, get online_store() { return t('subscription.format.online_store'); },
   get qr_ordering() { return t('common.qr_table_ordering'); }, get staff() { return t('common.staff_logins'); }, get tables() { return t('subscription.format.table_management'); }, get audit_log() { return t('common.activity_log'); }, get brands() { return t('subscription.format.cloud_kitchen_brands'); },
   get custom_roles() { return t('subscription.format.custom_roles'); }, get integrations() { return t('subscription.format.swiggy_zomato_integration'); }, get online_orders() { return t('common.online_orders'); },

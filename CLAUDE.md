@@ -60,7 +60,7 @@ backend/  FastAPI (Python 3.11)
                          erd_drawio.py (regenerates docs/diagrams/Tallyko_Database_ERD.drawio from the models; rerun after schema changes)
   manage.py              migrate | rollback | status | make:migration | db:sync | db:check | refresh | fresh | seed | watch |
                          subscriptions:check | create:superadmin
-  alembic/versions/      0001…0067, one per table (0067: stock counter, one file by agreement); env.py assigns sequential ids and adds RLS for TENANT_RLS models
+  alembic/versions/      0001…0069, one per table (0067: stock counter, one file by agreement); env.py assigns sequential ids and adds RLS for TENANT_RLS models
   tests/                 unit (pricing, OCR parser) + integration (real Postgres/Redis): auth, catalog, orders, offers, taxes/email, access/platform,
                          kitchen, sync, public/integrations, tenant isolation, AI
 frontend/ Expo SDK 57 · RN 0.86 · React 19 · TS strict · expo-router
@@ -76,19 +76,21 @@ frontend/ Expo SDK 57 · RN 0.86 · React 19 · TS strict · expo-router
   src/api/               client (timeouts, refresh-on-401, ApiError.network), typed endpoints, types
   src/store/             auth (SecureStore), access (/access/me), subscription (lock), prefs, data (offline cache incl. tax classes),
                          outbox (offline bills, kept on 401/402), badges, voicePrefs (voice alerts, per device),
+                         alertVoice (platform-wide alert voice from GET /voice; refreshed on start + every 10 min),
                          homeSnapshot (last Home dashboard for an offline start; cleared on sign-out)
   src/hooks/             useApi, usePagedList (server paging), useHotkeys, live (polling that pauses when hidden, device prefs)
   src/lib/               billing.ts (price preview mirrors backend, receipt/KOT mapping, printBill), payGate.ts (pay rules, mirrors backend),
                          serverErrors.ts (error codes → localised messages), voice.ts + voiceLines.ts (Hindi voice alerts:
-                         engine, queue, wake lock; Devanagari lines), returnTo.ts (deep link to reopen after sign-in), sync.ts, format.ts, storage.ts,
+                         platform voice audio first, device speechSynthesis fallback, queue, wake lock; Devanagari lines), returnTo.ts (deep link to reopen after sign-in), sync.ts, format.ts, storage.ts,
                          print/ (ESC/POS, receipt layouts, printers: BT Classic/BLE/Web Bluetooth/print dialog), barcode/ (Code128, EAN-13, QR)
   public/                index.html (PWA meta), manifest.json, sw.js (app-shell cache, never caches /api), icons
   app.json               store-compliance config (permissions, blockedPermissions, purpose strings, privacy manifest, targetSdk 36)
   Dockerfile             dev (Expo web) / build / prod (Caddy + static web, proxies /api)
   android.Dockerfile + android-build.sh   signed APK + AAB, keystore in a Docker volume, 16 KB alignment check
   eas.json               optional EAS cloud builds (iOS needs Apple account)
-docker-compose.yml       dev: db, cache, mailpit (:8025), backend (reload + migrate watch), web (Compose Watch); profiles: preview (:8080), android
-docker-compose.prod.yml  production: db, cache, backend (non-root, healthcheck, auto-migrate), web (Caddy HTTPS)
+docker-compose.yml       dev: db, cache, mailpit (:8025), backend (reload + migrate watch), tts, web (Compose Watch); profiles: preview (:8080), android
+docker-compose.prod.yml  production: db, cache, backend (non-root, healthcheck, auto-migrate), tts, web (Caddy HTTPS)
+tts/                     Piper text-to-speech service (internal :5000) for the alert voice; voices on volume `alert_voices`
 scripts/                 setup (random secrets), dev, db (manage.py wrapper), migrate, backup_db / restore_db
 legacy/                  previous implementation, kept only for reference — safe to delete
 ```
@@ -176,6 +178,9 @@ discounts, menu changes by staff), menu versions with restore and bulk menu edit
 Home dashboard for every role (Nov 2026, `docs/features/020_Role_Dashboards.md`): every business login lands on `/home`; widgets
 come from permissions, plan keys `dashboard_insights` / `dashboard_live` (migration 0066) and business type; numbers shared with
 Reports; kitchen voice works on Home too; Home has no Sign out of its own (Settings → Account, More, sidebar).
+Alert voice for every restaurant (Dec 2026, `docs/features/021_Alert_Voice.md`): super admin → Voice alerts uploads Piper
+voices, previews, makes one live for all restaurants, rolls back or returns to the device voice (migration 0069 `alert_voices`);
+apps play its audio and fall back to the device voice per line.
 Stock counter and sold out (Nov 2026, `docs/features/007_Inventory_Management.md` §5): stock taken when a line is saved, under
 a row lock; "N left" / Sold out on POS, QR and online store; delivery apps and offline bills accepted short with a warning. Test counts change as tests are added: run the suites (see Running things) rather than trusting a number here.
 Demo logins (dev dropdown, password `Demo@1234`): restaurant, retail, cloud kitchen (Swiggy/Zomato prices) and a locked café owner;
@@ -197,7 +202,7 @@ Docs: `docs/diagrams/` holds Mermaid (`mermaid/*.mmd`, rendered SVGs) and draw.i
 9. Offers are evaluated online only; bills made offline sync without an offer. Public store ordering doesn't accept coupon codes yet.
 10. Email delivery needs an SMTP account in production (`SMTP_*` in `.env`); without it emails are logged as `skipped`.
 11. Plan limits: only `max_staff` is enforced; `max_products` / `max_locations` are stored (plans, overrides) but not checked.
-12. Voice alerts (`lib/voice.ts`) speak only on web / PWA (browser `speechSynthesis`, needs one tap, a Hindi voice on the device and the screen on); the native apps have no voice engine yet and nothing reaches a locked phone (no push notifications).
+12. Voice alerts (`lib/voice.ts`) speak only on web / PWA (the platform voice's audio or browser `speechSynthesis`; needs one tap and the screen on, and a Hindi voice on the device when no platform voice is live or it can't be reached); the native apps have no voice engine / audio player yet and nothing reaches a locked phone (no push notifications). The platform voice needs the `tts` container; how good Hindi sounds depends on the Piper model uploaded.
 13. Home dashboard: no indexes added for open bills / active tickets (measure with EXPLAIN on large data first); no average
     prep time (needs `kots.ready_at`); "today" ends at midnight (no business-day cutoff); see `docs/features/020_Role_Dashboards.md`.
 14. Stock: whole numbers only (no kg / litre), variants share the item's stock, no recipes, one location; Swiggy / Zomato

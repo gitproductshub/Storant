@@ -222,3 +222,11 @@ export function isActiveTableOrder(order: PlacedOrder | null, now = Date.now()):
   if (now - new Date(order.placedAt).getTime() > TABLE_ORDER_TTL_MS) return false;
   return order.status === 'placed' || order.status === 'open';
 }
+
+/**
+ * A table bill that is paid or cancelled is finished: the next person who scans this table's QR (maybe on the same
+ * phone or a table tablet) must start fresh, so the page forgets the bill and the name / mobile given with it.
+ */
+export function isClosedTableOrder(order: Pick<PlacedOrder, 'mode' | 'status' | 'paid'> | null): boolean {
+  return !!order && order.mode === 'QR' && (order.status === 'completed' || order.status === 'cancelled' || !!order.paid);
+}

@@ -9,10 +9,10 @@
 
 | File / profile | Services | Use |
 |---|---|---|
-| `docker-compose.yml` (project `tallyko`) | `db`, `cache`, `backend`, `mailpit`, `web` | Development with live reload |
+| `docker-compose.yml` (project `tallyko`) | `db`, `cache`, `backend`, `tts`, `mailpit`, `web` | Development with live reload |
 | `--profile preview` | `web-preview` | The production web build behind Caddy on :8080 |
 | `--profile android` | `android-build` | Signed APK + AAB into `dist/` |
-| `docker-compose.prod.yml` (project `tallyko-prod`) | `db`, `cache`, `backend`, `web` | Production on one server |
+| `docker-compose.prod.yml` (project `tallyko-prod`) | `db`, `cache`, `backend`, `tts`, `web` | Production on one server |
 
 <!-- diagram: 18_deployment drawio=Tallyko_Docker_Deployment -->
 ```mermaid
@@ -63,6 +63,7 @@ flowchart LR
 | `db` | `postgres:15-alpine` | `127.0.0.1:5433` | volume `pg_data`, database `tallyko_shared` |
 | `cache` | `redis:7-alpine` | (internal) | volume `redis_data` |
 | `backend` | `backend/Dockerfile` target `dev` | `8000` | bind-mounts `./backend`, `uvicorn --reload` with polling, runs `manage.py migrate` then `watch`; healthcheck `/health` |
+| `tts` | `tts/Dockerfile` (Piper TTS) | (internal :5000) | speaks the alert lines in the voice the super admin set live; reads volume `alert_voices` read-only (backend writes it at `/data/voices`); see `features/021_Alert_Voice.md` |
 | `mailpit` | `axllent/mailpit` | `127.0.0.1:8025` | every dev email lands here (SMTP :1025 inside the network) |
 | `web` | `frontend/Dockerfile` target `dev` | `8081` | Expo web dev server; `docker compose up --watch` syncs edits |
 | `web-preview` | `frontend/Dockerfile` target `prod` | `8080` | Caddy + static build, proxies `/api` to `backend` |
@@ -75,7 +76,8 @@ flowchart LR
 | `db` | `postgres:15-alpine`, volume `pg_data`, database/user from `POSTGRES_DB` / `POSTGRES_USER` (default `tallyko`) |
 | `cache` | `redis:7-alpine`, 128 MB with LRU eviction, volume `redis_data` |
 | `backend` | target `prod`: non-root user, runs `manage.py migrate` on start, uvicorn with `WEB_CONCURRENCY` workers (default 2), `TRUST_PROXY=true`, healthcheck `/health`, logs to volume `api_logs`. Refuses to start with the default `JWT_SECRET` or database password. |
-| `web` | Caddy: ports 80, 443 and 443/udp (HTTP/3), `SITE_ADDRESS=${DOMAIN}`, automatic Let's Encrypt certificates (volumes `caddy_data`, `caddy_config`), serves the web build and proxies `/api` to `backend:8000` |
+| `tts` | Piper text-to-speech for the alert voice the super admin sets live; internal only, non-root, reads volume `alert_voices` read-only (backend writes it). `TTS_URL` (default `http://tts:5000`) empty = every device uses its own voice. |
+| `web` | Caddy: ports 80, 443 and 443/udp (HTTP/3), `SITE_ADDRESS=${DOMAIN}`, automatic Let's Encrypt certificates (volumes `caddy_data`, `caddy_config`), serves the web build and proxies `/api` to `backend:8000`; request bodies up to 60 MB (160 MB for alert-voice uploads) |
 
 The email worker and the 01:00 IST subscription scheduler run **inside** the backend container (asyncio tasks in the API lifespan); there is no separate worker container or message broker.
 
@@ -83,7 +85,7 @@ The email worker and the 01:00 IST subscription scheduler run **inside** the bac
 
 ## 3. Configuration
 
-Production reads `.env` next to the compose file (`cp .env.example .env`): `DOMAIN`, `ACME_EMAIL`, `JWT_SECRET` (required), `POSTGRES_PASSWORD`, `POSTGRES_USER`, `POSTGRES_DB`, `CORS_ORIGINS`, `TIMEZONE`, `WEB_CONCURRENCY`, `APK_API_URL`, `APP_VERSION_CODE`. `scripts/setup.*` fills random secrets. More in [12_Environments_And_Config.md](./12_Environments_And_Config.md).
+Production reads `.env` next to the compose file (`cp .env.example .env`): `DOMAIN`, `ACME_EMAIL`, `JWT_SECRET` (required), `POSTGRES_PASSWORD`, `POSTGRES_USER`, `POSTGRES_DB`, `CORS_ORIGINS`, `TIMEZONE`, `WEB_CONCURRENCY`, `TTS_URL` (optional, alert voice service), `APK_API_URL`, `APP_VERSION_CODE`. `scripts/setup.*` fills random secrets. More in [12_Environments_And_Config.md](./12_Environments_And_Config.md).
 
 ## 4. Deploying and updating
 

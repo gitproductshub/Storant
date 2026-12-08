@@ -15,7 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { catalogApi } from '@/api/endpoints';
 import { ApiError } from '@/api/client';
 import type { MenuScanJob } from '@/api/types';
-import { cancelMenuScan, clearMenuScan, restoreMenuScan, retryMenuScan, startMenuScan, useMenuScan } from '../scanStore';
+import { cancelMenuScan, clearMenuScan, hideMenuScanBanner, restoreMenuScan, retryMenuScan, startMenuScan, useMenuScan } from '../scanStore';
 
 const job = (over: Partial<MenuScanJob>): MenuScanJob => ({
   id: 'j1', kind: 'pdf', label: 'menu.pdf', status: 'queued', done: 0, total: 20, items_found: 0, resumed: 0,
@@ -110,6 +110,28 @@ describe('menu scan in the background', () => {
     await restoreMenuScan('t1');
     await settle(3);
     expect(useMenuScan.getState().phase).toBe('ready');
+  });
+
+  it('the card can be closed: it comes back when the menu is read, and stays closed once closed after that', async () => {
+    start.mockResolvedValueOnce(job({}));
+    poll
+      .mockResolvedValueOnce(job({ status: 'running', done: 5 }))
+      .mockResolvedValueOnce(job({ status: 'done', done: 20, result }));
+    startMenuScan(new FormData(), source, [], 't1');
+    await jest.advanceTimersByTimeAsync(0);
+    hideMenuScanBanner();
+    expect(useMenuScan.getState().hidden).toBe(true);
+    await settle();
+    expect(useMenuScan.getState()).toMatchObject({ phase: 'ready', hidden: false }); // "your menu is ready" shows
+    hideMenuScanBanner();
+    expect(useMenuScan.getState()).toMatchObject({ phase: 'ready', hidden: true, result }); // still there to review
+
+    // App reopened: the read menu is picked up again, without the card popping back up
+    useMenuScan.setState({ phase: 'idle', job: null, result: null, hidden: false });
+    poll.mockResolvedValue(job({ status: 'done', done: 20, result }));
+    await restoreMenuScan('t1');
+    await settle(3);
+    expect(useMenuScan.getState()).toMatchObject({ phase: 'ready', hidden: true });
   });
 
   it("ignores another business's saved scan", async () => {

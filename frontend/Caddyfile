@@ -8,8 +8,13 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
-	# Menu photos are up to 10 MB each, max 5 per upload
-	request_body {
+	# Menu photos are up to 10 MB each, max 5 per upload. Piper voice models (super admin) are larger.
+	@voiceUpload path /api/v1/platform/voices
+	request_body @voiceUpload {
+		max_size 160MB
+	}
+	@otherUpload not path /api/v1/platform/voices
+	request_body @otherUpload {
 		max_size 60MB
 	}
 

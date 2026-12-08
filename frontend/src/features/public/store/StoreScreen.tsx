@@ -17,8 +17,8 @@ import { PublicFooter, Notice } from '../PublicPage';
 import { PageTitle } from '../PageTitle';
 import { readJson, removeKey, writeJson } from '../storage';
 import {
-  MAX_QTY, TABLE_ORDER_TTL_MS, UUID_RE, allowedPayments, cartKey, customerKey, isActiveTableOrder, lineKey, newOrderId,
-  orderKey, reconcileCart, statusStage, tableName, tableOrderKey,
+  MAX_QTY, TABLE_ORDER_TTL_MS, UUID_RE, allowedPayments, cartKey, customerKey, isActiveTableOrder, isClosedTableOrder, lineKey, newOrderId,
+  orderKey, paymentState, reconcileCart, statusStage, tableName, tableOrderKey,
   type CartLine, type CustomerDetails, type MenuProduct, type OrderMode, type PlacedOrder, price,
 } from './model';
 import { storeApi, type PlaceOrderBody, type StoreMenu } from './api';
@@ -93,6 +93,14 @@ export default function StoreScreen() {
   const sectionY = useRef<Record<string, number>>({});
   const chipX = useRef<Record<string, number>>({});
 
+  /** A table bill is paid or cancelled: forget it and the name / mobile given with it, so the next guest at this
+   *  table (on this phone or a table tablet) sees a fresh menu. The tracker on screen keeps showing "Paid". */
+  const forgetTableBill = () => {
+    removeKey(savedKey);
+    removeKey(customerKey(tenantId));
+    setCustomer(null);
+  };
+
   // ---- Loading ----
   const load = useCallback(async () => {
     if (!UUID_RE.test(tenantId)) {
@@ -125,13 +133,19 @@ export default function StoreScreen() {
           if (r.removed) setCartNotice(`${r.removed} item${r.removed > 1 ? 's' : ''} in your cart ${r.removed > 1 ? 'are' : 'is'} no longer available and ${r.removed > 1 ? 'were' : 'was'} removed.`);
         }
         const order = readJson<PlacedOrder>(savedKey);
-        if (order && order.id && Date.now() - new Date(order.placedAt).getTime() < savedTtl) {
+        if (order && isClosedTableOrder(order)) {
+          forgetTableBill(); // paid / cancelled: the table starts fresh for whoever scans it next
+        } else if (order && order.id && Date.now() - new Date(order.placedAt).getTime() < savedTtl) {
           setSavedOrder(order);
-          // Back at the table with an open bill (e.g. after paying in the UPI app): go straight to it
-          if (isActiveTableOrder(order)) setView('tracker');
           // Refresh the banner's status quietly; the tracker polls once opened
           storeApi.order(tenantId, order.id).then(
-            (st) => { if (st?.status) onOrderStatusRef.current(st.status); },
+            (st) => {
+              if (!st?.status) return;
+              onOrderStatusRef.current(st.status);
+              // Back at the table with a bill the server says is still open (e.g. after paying in the UPI app): go
+              // straight to it. Only after that check, so a bill paid since never opens for the next person.
+              if (isActiveTableOrder({ ...order, status: st.status }) && paymentState(st) !== 'paid') setView('tracker');
+            },
             (err) => { if (err instanceof ApiError && err.status === 404) onOrderStatusRef.current('missing'); },
           );
         } else if (order) removeKey(savedKey);
@@ -321,13 +335,20 @@ export default function StoreScreen() {
       setView('menu');
       return;
     }
+    if (mode === 'QR' && isClosedTableOrder({ mode, status })) {
+      forgetTableBill();
+      setSavedOrder(null);
+      setView('menu');
+      return;
+    }
     setSavedOrder((o) => {
       if (!o || o.status === status) return o;
       const next = { ...o, status };
       writeJson(savedKey, next);
       return next;
     });
-  }, [savedKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedKey, mode]);
 
   const onOrderStatusRef = useRef(onOrderStatus);
   onOrderStatusRef.current = onOrderStatus;
@@ -338,9 +359,11 @@ export default function StoreScreen() {
       if (!o) return o;
       const next = { ...o, ...patch };
       if (JSON.stringify(next) === JSON.stringify(o)) return o;
-      writeJson(savedKey, next);
+      if (isClosedTableOrder(next)) forgetTableBill(); // stays on screen until the guest leaves; never comes back
+      else writeJson(savedKey, next);
       return next;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedKey]);
 
   const dismissSavedOrder = () => {
@@ -488,7 +511,10 @@ export default function StoreScreen() {
           <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', padding: pad, paddingTop: 20 }}>
             {savedOrder.mode === 'QR' ? (
               <TableOrderTracker tenantId={tenantId} order={savedOrder} symbol={symbol} businessName={business.name} phone={business.phone}
-                onOrderMore={() => setView('menu')} onChange={patchSavedOrder} onMissing={() => onOrderStatus('missing')} />
+                onOrderMore={() => {
+                  if (isClosedTableOrder(savedOrder)) setSavedOrder(null); // "Start a new order": a clean table
+                  setView('menu');
+                }} onChange={patchSavedOrder} onMissing={() => onOrderStatus('missing')} />
             ) : (
               <OrderTracker tenantId={tenantId} order={savedOrder} symbol={symbol} businessName={business.name} phone={business.phone}
                 onBack={() => setView('menu')} onStatus={onOrderStatus} />

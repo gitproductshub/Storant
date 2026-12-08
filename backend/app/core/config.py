@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     OCR_WARMUP: bool = True
     # Public web address of the app (links in emails, e.g. the online store)
     PUBLIC_APP_URL: str = "http://localhost:8081"
+    # Voice alerts in the voice the super admin set live: the Piper TTS service (tts container) and where uploaded voice
+    # models are kept (volume shared with it). Empty TTS_URL = every device speaks with its own built-in voice.
+    TTS_URL: str = ""
+    VOICE_DIR: str = "/data/voices"
 
     @property
     def cors_origins(self) -> list[str]:

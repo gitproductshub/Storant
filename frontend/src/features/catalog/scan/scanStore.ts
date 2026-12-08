@@ -34,9 +34,13 @@ export interface MenuScanState {
   canRetry: boolean;
   startedAt: number;
   tenantId: string | null;
+  /** The owner closed the banner (the scan carries on; the banner comes back when the menu is read or fails) */
+  hidden: boolean;
 }
 
-const idle: MenuScanState = { phase: 'idle', source: null, job: null, result: null, error: null, canRetry: false, startedAt: 0, tenantId: null };
+const idle: MenuScanState = {
+  phase: 'idle', source: null, job: null, result: null, error: null, canRetry: false, startedAt: 0, tenantId: null, hidden: false,
+};
 export const useMenuScan = create<MenuScanState>(() => ({ ...idle }));
 
 const STORAGE_KEY = 'tallyko.menuScan';
@@ -46,15 +50,17 @@ const MAX_REUPLOADS = 3;
 let form: FormData | null = null;
 let ownedPhotos: MenuPhoto[] = [];
 let run = 0;
+/** The banner was closed after the menu was read, before the app was closed: keep it closed after reopening */
+let closedWhenReady = false;
 
 const set = (patch: Partial<MenuScanState>) => useMenuScan.setState(patch);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-interface Saved { jobId: string; source: ScanSource | null; startedAt: number; tenantId: string | null }
+interface Saved { jobId: string; source: ScanSource | null; startedAt: number; tenantId: string | null; hidden?: boolean }
 
 function remember(jobId: string) {
   const s = useMenuScan.getState();
-  const saved: Saved = { jobId, source: s.source, startedAt: s.startedAt, tenantId: s.tenantId };
+  const saved: Saved = { jobId, source: s.source, startedAt: s.startedAt, tenantId: s.tenantId, hidden: s.hidden && s.phase === 'ready' };
   void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
 }
 
@@ -92,6 +98,7 @@ export function startMenuScan(upload: FormData, source: ScanSource, photos: Menu
   ownedPhotos.filter((p) => !keep.has(p.key)).forEach((p) => releasePhoto(p));
   form = upload;
   ownedPhotos = photos;
+  closedWhenReady = false;
   useMenuScan.setState({ ...idle, phase: 'uploading', source, canRetry: true, startedAt: Date.now(), tenantId });
   void drive(++run);
 }
@@ -125,7 +132,8 @@ async function drive(id: number) {
         forget();
         return;
       }
-      set({ phase: 'ready', result }); // the banner on every screen says so
+      set({ phase: 'ready', result, hidden: closedWhenReady }); // the banner on every screen says so
+      closedWhenReady = false;
       return;
     } catch (e) {
       if (id !== run) return;
@@ -142,7 +150,7 @@ async function drive(id: number) {
         await waitUntilOnline(id);
         continue;
       }
-      set({ phase: 'failed', error: e, canRetry: !!form, job: e instanceof ScanFailed && e.expired ? null : useMenuScan.getState().job });
+      set({ phase: 'failed', hidden: false, error: e, canRetry: !!form, job: e instanceof ScanFailed && e.expired ? null : useMenuScan.getState().job });
       forget();
       return;
     }
@@ -164,6 +172,14 @@ export function cancelMenuScan() {
   useMenuScan.setState({ ...idle });
   releaseFiles();
   forget();
+}
+
+/** Close the banner. A scan still reading carries on (the banner returns when it's done); a read menu stays ready
+ * to review from the scan screen (Menu → Scan menu), also after the app is reopened. */
+export function hideMenuScanBanner() {
+  set({ hidden: true });
+  const job = useMenuScan.getState().job;
+  if (job) remember(job.id);
 }
 
 /** The menu was imported (or the owner started over): forget the scan. */
@@ -206,6 +222,7 @@ export async function restoreMenuScan(tenantId: string) {
   }
   if (!job || id !== run) return;
   useMenuScan.setState({ ...idle, source: saved.source, startedAt: saved.startedAt, tenantId, job, phase: 'reading' });
+  closedWhenReady = !!saved.hidden;
   void drive(id);
 }
 

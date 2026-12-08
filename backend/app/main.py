@@ -99,7 +99,7 @@ async def lifespan(app: FastAPI):
     if tasks:
         await asyncio.wait(tasks, timeout=10)
 
-from app.api import auth, catalog, orders, reports, kitchen, inventory, tables, crm, ai, sync, admin, public, integrations, access, platform, offers, email, taxes, subscription, owner, dashboard
+from app.api import auth, catalog, orders, reports, kitchen, inventory, tables, crm, ai, sync, admin, public, integrations, access, platform, offers, email, taxes, subscription, owner, dashboard, voice, platform_voice
 
 app = FastAPI(
     title="Storant POS API",
@@ -150,11 +150,11 @@ app.add_middleware(
     allow_credentials="*" not in settings.cors_origins,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Trace-ID", "X-Storant-Signature", "X-Tallyko-Signature"],
-    expose_headers=["X-Trace-ID", "X-Total-Count", "X-Counts"],
+    expose_headers=["X-Trace-ID", "X-Total-Count", "X-Counts", "X-Voice-Version"],
 )
 
 for module in (auth, catalog, orders, reports, kitchen, inventory, tables, crm, ai, sync, admin, public, integrations, access, platform, offers, email, taxes, subscription, owner,
-               dashboard):
+               dashboard, voice, platform_voice):
     app.include_router(module.router, prefix="/api/v1")
 
 if settings.ENVIRONMENT != "production":

@@ -23,11 +23,13 @@ interface Props {
   options: ImportOptions;
   setOptions: (o: ImportOptions) => void;
   importing: boolean;
+  /** "Adding 40 of 167" while the items are sent */
+  importProgress?: { done: number; total: number } | null;
   onImport: () => void;
   onRescan: () => void;
 }
 
-export function ReviewStep({ rows, setRows, scan, settings, options, setOptions, importing, onImport, onRescan }: Props) {
+export function ReviewStep({ rows, setRows, scan, settings, options, setOptions, importing, importProgress, onImport, onRescan }: Props) {
   const { colors } = useTheme();
   const { isWide, isPhone } = useLayout();
   const symbol = settings?.currency_symbol || '₹';
@@ -208,7 +210,11 @@ export function ReviewStep({ rows, setRows, scan, settings, options, setOptions,
 
       <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          {stats.blocked ? (
+          {importing && importProgress ? (
+            <Text variant="smallStrong" tone="primary" numberOfLines={2} accessibilityLiveRegion="polite" testID="menu-import-progress">
+              {t('catalog.scan_import.adding', { done: importProgress.done, total: importProgress.total })}
+            </Text>
+          ) : stats.blocked ? (
             <Text variant="smallStrong" tone="danger" numberOfLines={2}>
               {plural(stats.blocked, 'ticked item')} {stats.blocked === 1 ? 'needs' : 'need'} {t('catalog.scan_ReviewStep.a_fix_usually_a_missing_price')}{' '}
               <Text variant="smallStrong" tone="primary" onPress={() => setFilter('attention')} accessibilityRole="link">{t('common.show')}</Text>

@@ -99,6 +99,24 @@ async def test_bulk_menu_edits_are_one_request_and_versioned(client, fresh_tenan
     assert history[1]["change"] == "Price ₹100 → ₹110"
 
 @pytest.mark.asyncio
+async def test_a_whole_scanned_menu_is_added_and_moved_in_one_go(client, fresh_tenant):
+    """A 10-page PDF menu gives ~170 items: adding them and moving them all to a category must be quick on a small server
+    (one query for the history of all items, not one per item) and every item still gets its own history."""
+    headers = fresh_tenant["headers"]
+    items = [{"name": f"Scanned Dish {i}", "price": 100 + i, "category": "Starters"} for i in range(170)]
+    resp = await client.post("/api/v1/catalog/bulk-import", headers=headers, json={"items": items, "skip_duplicates": True})
+    assert resp.status_code == 200 and resp.json()["created"] == 170
+    again = await client.post("/api/v1/catalog/bulk-import", headers=headers, json={"items": items[:5], "skip_duplicates": True})
+    assert again.json() == {"created": 0, "skipped": [f"Scanned Dish {i}" for i in range(5)]}  # sent twice: no copies
+    products = (await client.get("/api/v1/catalog/products", headers=headers, params={"limit": 500})).json()
+    cat = (await client.post("/api/v1/catalog/categories", headers=headers, json={"name": "Sandwich"})).json()
+    resp = await client.post("/api/v1/catalog/products/bulk", headers=headers,
+                             json={"product_ids": [p["id"] for p in products], "action": "category", "category_id": cat["id"]})
+    assert resp.status_code == 200 and resp.json()["updated"] == 170
+    history = (await client.get(f"/api/v1/catalog/products/{products[0]['id']}/history", headers=headers)).json()
+    assert [h["version"] for h in history] == [2, 1] and history[1]["change"] == "Created (menu import)"
+
+@pytest.mark.asyncio
 async def test_customer_list_paging_sort_and_counts(client, fresh_tenant):
     headers = fresh_tenant["headers"]
     for i, pts in enumerate((10, 150, 600)):

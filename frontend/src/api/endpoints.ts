@@ -54,8 +54,9 @@ export const catalogApi = {
    * App prices (channel_prices with a price) are not covered: use PUT …/channel-prices per item.
    */
   bulkProducts: (body: BulkProductsBody) => api.post<{ updated: number; skipped: { id: string; reason: string }[] }>('/catalog/products/bulk', body, { timeoutMs: 60000 }),
+  /** The scan screen sends a few dozen items per call (scan/importItems.ts); a sleeping small server can take a while. */
   bulkImport: (items: { name: string; price: number; category?: string | null; variants?: { name: string; price: number }[]; tax_rate?: number | null; is_veg?: boolean | null }[], print_to_kitchen = true) =>
-    api.post<{ created: number; skipped: string[] }>('/catalog/bulk-import', { items, print_to_kitchen, skip_duplicates: true }),
+    api.post<{ created: number; skipped: string[] }>('/catalog/bulk-import', { items, print_to_kitchen, skip_duplicates: true }, { timeoutMs: 60000 }),
   /** A dense menu page can take ~30 s to read on a small server, plus the upload on a slow phone network. */
   scanMenu: (form: FormData, photoCount = 1) =>
     request<MenuScanResult>('POST', '/ai/menu/extract', { form, timeoutMs: scanTimeoutMs(photoCount) }),

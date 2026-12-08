@@ -2,11 +2,14 @@
  * Settings → Account → Voice alerts (this device only; no business-wide setting). Kitchen: say new orders, optionally with
  * the items. Floor staff: say when a dine-in table's food is ready, remind every 30 s / 1 min / 2 min until it is served,
  * only my tables or all. Pick the Hindi voice and test it. Spoken text is always Hindi (lib/voiceLines.ts).
+ * While Tallyko has a voice live for every restaurant (store/alertVoice.ts) that voice speaks; the device voice picked here
+ * is only used when it can't (offline, voice service down).
  */
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Button, SwitchRow, Text } from '@/components/ui';
 import { useCan } from '@/store/access';
+import { serverVoiceVersion, useAlertVoice } from '@/store/alertVoice';
 import { REMINDER_CHOICES, isMuted, useVoicePrefs, type ReminderSeconds } from '@/store/voicePrefs';
 import { deviceVoices, hindiVoices, onVoicesChanged, pickVoice, sayNow, voiceAvailable, type VoiceInfo } from '@/lib/voice';
 import { TEST_LINE } from '@/lib/voiceLines';
@@ -22,6 +25,7 @@ const REMINDER_LABEL: Record<ReminderSeconds, () => string> = {
 
 export function VoiceAlertsSection() {
   const prefs = useVoicePrefs();
+  const platformVoice = useAlertVoice((s) => (serverVoiceVersion(s.config) ? s.config?.voice ?? null : null));
   const kitchen = useCan('kitchen.view', 'kitchen');
   const floor = useCan('tables.view', 'tables');
   const available = voiceAvailable();
@@ -69,11 +73,14 @@ export function VoiceAlertsSection() {
 
           <View style={{ gap: 6 }}>
             <Text variant="smallStrong">{t('settings.VoiceAlertsSection.voice')}</Text>
+            {platformVoice ? (
+              <Callout tone="info" icon="mic-outline">{t('settings.VoiceAlertsSection.platform_voice', { name: platformVoice.name })}</Callout>
+            ) : null}
             {hindi.length ? (
               <ChoiceChips<string> value={prefs.voiceUri && hindi.some((v) => v.uri === prefs.voiceUri) ? prefs.voiceUri : ''}
                 onChange={(v) => prefs.set({ voiceUri: v || null })} accessibilityLabel={t('settings.VoiceAlertsSection.voice')}
                 options={[{ value: '', label: t('settings.VoiceAlertsSection.voice_auto') }, ...hindi.map((v) => ({ value: v.uri, label: v.name }))]} />
-            ) : (
+            ) : platformVoice ? null : (
               <Callout tone="warning" icon="warning-outline">{t('settings.VoiceAlertsSection.no_hindi_voice')}</Callout>
             )}
             {chosen ? <Text variant="caption" tone="muted">{t('settings.VoiceAlertsSection.using_voice', { name: chosen.name })}</Text> : null}

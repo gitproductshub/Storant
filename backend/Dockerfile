@@ -28,7 +28,8 @@ CMD ["sh", "-c", "python manage.py migrate && (python manage.py watch &) && uvic
 FROM base AS prod
 RUN useradd --create-home --uid 10001 tallyko
 COPY --chown=tallyko:tallyko . .
-RUN mkdir -p /app/TraceNestLogs && chown tallyko:tallyko /app/TraceNestLogs
+# /data/voices: Piper voice models uploaded in the super admin console (named volume, shared read-only with tts)
+RUN mkdir -p /app/TraceNestLogs /data/voices && chown tallyko:tallyko /app/TraceNestLogs /data/voices
 USER tallyko
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl -fsS http://localhost:8000/health || exit 1

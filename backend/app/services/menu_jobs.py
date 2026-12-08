@@ -32,7 +32,7 @@ logger = logging.getLogger("tallyko")
 
 JOB_TTL = 6 * 3600
 # Bump when the parser changes, so a re-upload is read again instead of reusing pages read by the old parser
-PARSER_VERSION = 3
+PARSER_VERSION = 4
 PAGE_KEEP_DAYS = 7
 MAX_LINES = 3000  # raw OCR lines kept in a result (shown in the review screen); a 100-page PDF has many
 _KEY = "menuscan:{}"

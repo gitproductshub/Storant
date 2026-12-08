@@ -42,6 +42,11 @@ Print the table QR codes from Tables.
 2. Order with a name and phone number.
 3. Track the order: waiting for confirmation, in the kitchen, then each item ready or served.
 4. Order more at any time. Re-orders go on the same bill as a new kitchen ticket.
+5. Once the bill is paid or cancelled the table starts fresh. The page keeps showing "Paid — thank you" while it's
+   open, but it forgets the bill and the name / mobile given with it (`isClosedTableOrder` in
+   `frontend/src/features/public/store/model.ts`). Whoever scans the QR next, even on the same phone or a table
+   tablet, sees a fresh menu with no old bill, banner or details. A remembered bill opens straight away only after
+   the server confirms it is still open.
 
 **Several parties at one table.** Each customer (by phone number) gets their own bill on the table, so nobody pays for another party's food.
 

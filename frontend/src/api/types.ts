@@ -380,6 +380,8 @@ export interface MenuScanItem {
   category: string | null;
   variants: { name: string; price: number }[];
   confidence: number;
+  /** From the veg / non-veg symbol printed with the dish (● / ▲ and the menu's legend); null when not marked */
+  is_veg?: boolean | null;
 }
 
 export interface MenuScanResult { items: MenuScanItem[]; categories: string[]; lines: string[]; warnings: string[] }

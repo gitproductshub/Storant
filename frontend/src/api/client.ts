@@ -74,6 +74,8 @@ export interface RequestOptions {
   /** FormData uploads (menu photos) */
   form?: FormData;
   baseUrl?: string;
+  /** Binary answer (voice alert audio): `data` is the response Blob instead of parsed JSON. */
+  blob?: boolean;
 }
 
 function parseError(status: number, payload: any): ApiError {
@@ -123,7 +125,7 @@ export async function request<T = any>(method: string, path: string, opts: Reque
 }
 
 export async function requestWithMeta<T = any>(method: string, path: string, opts: RequestOptions = {}): Promise<ApiResponse<T>> {
-  const { body, query, auth = true, timeoutMs = 20000, form, baseUrl } = opts;
+  const { body, query, auth = true, timeoutMs = 20000, form, baseUrl, blob } = opts;
   let url = `${baseUrl ?? getServerUrl()}${path}`;
   if (query) {
     const params = Object.entries(query)
@@ -184,6 +186,7 @@ export async function requestWithMeta<T = any>(method: string, path: string, opt
     unauthorized = response.status === 401;
   }
 
+  if (blob && response.ok) return { data: (await response.blob()) as T, headers: response.headers };
   const text = await response.text();
   let payload: any = null;
   if (text) {

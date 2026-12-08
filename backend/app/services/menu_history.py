@@ -56,6 +56,18 @@ async def latest(db: AsyncSession, product_id) -> ProductVersion | None:
     return (await db.execute(select(ProductVersion).where(ProductVersion.product_id == product_id)
                              .order_by(ProductVersion.version.desc()).limit(1))).scalars().first()
 
+async def latest_many(db: AsyncSession, product_ids) -> dict:
+    """The newest version of each product, in one query (bulk edits of hundreds of items on a small server)."""
+    ids = list(product_ids)
+    if not ids:
+        return {}
+    rows = (await db.execute(select(ProductVersion).where(ProductVersion.product_id.in_(ids))
+                             .distinct(ProductVersion.product_id)
+                             .order_by(ProductVersion.product_id, ProductVersion.version.desc()))).scalars().all()
+    return {r.product_id: r for r in rows}
+
+_LOOKUP = object()
+
 async def ensure_baseline(db: AsyncSession, tenant_id: str, product) -> None:
     """Items created before versioning (or by imports/seeders) get their current state saved as version 1 *before* an edit,
     so the first change still shows "₹300 → ₹340". Call before changing the product."""
@@ -64,10 +76,20 @@ async def ensure_baseline(db: AsyncSession, tenant_id: str, product) -> None:
                               change="Existing item (history starts here)", changed_by_name="System"))
         await db.flush()
 
-async def record(db: AsyncSession, tenant_id: str, product, access=None, change: str | None = None) -> ProductVersion | None:
-    """Add a version if anything changed (call after the product row is updated; variants must be loaded)."""
+def baseline(tenant_id: str, product) -> ProductVersion:
+    """Version 1 for an item that has none yet (see ensure_baseline); the caller adds it."""
+    return ProductVersion(tenant_id=tenant_id, product_id=product.id, version=1, snapshot=snapshot(product),
+                          change="Existing item (history starts here)", changed_by_name="System")
+
+async def record(db: AsyncSession, tenant_id: str, product, access=None, change: str | None = None,
+                 previous=_LOOKUP) -> ProductVersion | None:
+    """Add a version if anything changed (call after the product row is updated; variants must be loaded).
+
+    ``previous``: the product's newest version when the caller already has it (``latest_many``; None for a new
+    item), so a bulk change doesn't query once per item."""
     current = snapshot(product)
-    previous = await latest(db, product.id)
+    if previous is _LOOKUP:
+        previous = await latest(db, product.id)
     text = change or describe(previous.snapshot if previous else None, current)
     if previous is not None and previous.snapshot == current and change is None:
         return None

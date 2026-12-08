@@ -154,7 +154,7 @@ def test_uploading_the_same_pdf_again_continues_where_the_scan_stopped(monkeypat
 
     read = []
     real_read_page = menu_pdf.read_page
-    monkeypatch.setattr(menu_pdf, "read_page", lambda pdf, i: (read.append(i + 1), real_read_page(pdf, i))[1])
+    monkeypatch.setattr(menu_pdf, "read_page", lambda pdf, i, *a: (read.append(i + 1), real_read_page(pdf, i, *a))[1])
 
     def run(tenant_id):
         job_id = menu_jobs.start_pdf_job(tenant_id, data, "menu.pdf", 3)["id"]
@@ -173,3 +173,59 @@ def test_uploading_the_same_pdf_again_continues_where_the_scan_stopped(monkeypat
     read.clear()
     assert run(str(uuid.uuid4()))["resumed"] == 0
     assert read == [1, 2, 3]
+
+
+def test_a_designed_menu_reads_without_page_numbers_headers_or_notes():
+    """Like real hotel menus: cover page, page title + tagline + section heading, small-print descriptions, option
+    prices in the description, the hotel name at the top and "Page N of M" at the bottom of every page."""
+    def page(n, title, tagline, heading, dishes):
+        lines = [(230, 30, 8, "Hotel Test Restaurant"), (200, 800, 8, f"Hotel Test - Page {n} of 3"),
+                 (190, 70, 18, title), (220, 88, 8.5, tagline), (65, 110, 11, heading)]
+        y = 134
+        for name, price, desc in dishes:
+            lines += [(63, y, 10, name), (503, y, 10, price), (63, y + 13, 7, desc)]
+            y += 31
+        return lines
+
+    data = _text_pdf([
+        [(230, 30, 8, "Hotel Test Restaurant"), (200, 300, 30, "HOTEL TEST"), (150, 480, 16, "THE COMPLETE MENU"),
+         (300, 707, 9, "Pure Veg & Non-Veg sections"), (270, 745, 8, "Page 1 of 3")],
+        page(2, "Starters Vegetarian", "Tandoor se seedha aapki table tak", "Tandoori & Kebabs", [
+            ("Paneer Tikka", "Rs 280", "Marinated cottage cheese grilled in clay oven"),
+            ("Hara Bhara Kebab", "Rs 220", "Spinach, green peas & potato patties"),
+        ]),
+        page(3, "Non-Veg Starters", "Charcoal grilled, every day", "Tandoori Chicken", [
+            ("Tandoori Chicken (Half / Full)", "Rs 340", "Whole chicken on bone, charcoal grilled - Half 340 / Full 620"),
+            ("Curd Rice / Raita", "Rs 90", "Boondi / Mix veg / Pineapple raita - from Rs 90"),
+            ("Chicken 65", "Rs 300", "South Indian style spicy fried chicken"),
+        ]),
+    ])
+    merged, _ = _read(data)
+    got = {(i["category"], i["name"], i["price"]) for i in merged["items"]}
+    assert got == {
+        ("Tandoori & Kebabs", "Paneer Tikka", 280.0), ("Tandoori & Kebabs", "Hara Bhara Kebab", 220.0),
+        ("Tandoori Chicken", "Tandoori Chicken", 620.0), ("Tandoori Chicken", "Curd Rice / Raita", 90.0),
+        ("Tandoori Chicken", "Chicken 65", 300.0),
+    }
+    by_name = {i["name"]: i for i in merged["items"]}
+    assert by_name["Tandoori Chicken"]["variants"] == [{"name": "Half", "price": 340.0}, {"name": "Full", "price": 620.0}]
+    assert merged["warnings"] == []  # the cover page has no dishes, and that's fine
+
+
+def test_prices_near_the_bottom_of_every_page_are_kept():
+    """Running footers are dropped, but a dish printed low on each page keeps its price ("209.00" isn't a footer)."""
+    def page(heading, dishes):
+        lines = [(60, 80, 18, heading), (100, 822, 6, "NO AJINO MOTO - T&C APPLY - GST EXTRA")]
+        for k, (name, price) in enumerate(dishes):
+            lines += [(60, 676 + 21 * k, 11, name), (300, 676 + 21 * k, 11, price)]
+        return lines
+
+    data = _text_pdf([
+        page("Fancy Dosa", [("Spicy Silencer Dosa", "194.00"), ("Gotado Dosa", "209.00"), ("Paneer Dosa", "179.00")]),
+        page("Pizza", [("Margherita Pizza", "209.00"), ("Jalepano Corn Pizza", "194.00"), ("Spicy Flame Pizza", "229.00")]),
+        page("Momos", [("Fried Momos", "99.00"), ("Cheese Momos", "129.00"), ("Tandoori Momos", "119.00")]),
+    ])
+    merged, _ = _read(data)
+    prices = {i["name"]: i["price"] for i in merged["items"]}
+    assert prices["Paneer Dosa"] == 179.0 and prices["Spicy Flame Pizza"] == 229.0 and prices["Tandoori Momos"] == 119.0
+    assert len(prices) == 9

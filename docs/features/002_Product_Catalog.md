@@ -33,7 +33,7 @@ Without a catalog, you can't ring up a sale. We designed this to be much faster 
 *   `GET/POST /api/v1/catalog/categories`, `PUT/DELETE /catalog/categories/{id}` (delete = `is_active` false)
 *   `GET /catalog/products` (search, category, paging), `GET /catalog/products/{id}`, `GET /catalog/products/by-barcode/{code}`
 *   `POST /catalog/products`, `PUT /catalog/products/{id}`, `DELETE /catalog/products/{id}` (switch off, never erased)
-*   `POST /catalog/products/bulk` (bulk edit), `POST /catalog/bulk-import` (from the photo import), `POST /catalog/products/{id}/barcode` (generate one)
+*   `POST /catalog/products/bulk` (bulk edit; the app sends 25 items per call so progress moves and **Stop** takes effect after the part being saved; stopped items are listed as not done with **Continue**), `POST /catalog/bulk-import` (from the photo import), `POST /catalog/products/{id}/barcode` (generate one)
 *   `GET /catalog/products/{id}/history`, `POST /catalog/products/{id}/history/{version}/restore`
 *   POS devices also receive the catalog through `POST /sync/pull`.
 
