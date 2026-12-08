@@ -394,6 +394,8 @@ export interface MenuScanJob {
   done: number;
   total: number;
   items_found: number;
+  /** Pages taken from an earlier scan of the same file that stopped part way (not read again) */
+  resumed?: number;
   /** PDF pages whose text came straight from the file / pages read with OCR */
   text_pages: number;
   ocr_pages: number;

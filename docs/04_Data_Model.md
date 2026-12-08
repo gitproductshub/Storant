@@ -152,7 +152,7 @@ Each has `tenant_id` + RLS (`TENANT_RLS`), or follows its parent row (`child_rls
 | Group | Tables |
 |---|---|
 | Setup and staff | `locations`, `users` (staff memberships, role key), `business_settings`, `tenant_counters`, `brands`, `sales_channels`, `roles`, `audit_logs` |
-| Menu and tax | `product_categories`, `products` (`channel_prices`, `tax_class_id`), `product_variants`, `product_versions`, `tax_classes`, `tax_class_rates` |
+| Menu and tax | `product_categories`, `products` (`channel_prices`, `tax_class_id`), `product_variants`, `product_versions`, `tax_classes`, `tax_class_rates`, `menu_scan_pages` (pages of a menu scan already read, kept 7 days so a re-uploaded file resumes) |
 | Floor and orders | `tables`, `orders` (`bill_label`, `guests`, `archived_at`, `payment_claim`, offer, `waiter_id`, `settled_by`), `order_items` (`kitchen_status`, void, comp, GST snapshot), `kots`, `payments` |
 | Customers and marketing | `customers`, `offers`, `offer_redemptions`, `email_templates`, `email_logs`, `inventory_logs` |
 

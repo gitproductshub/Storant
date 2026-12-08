@@ -396,3 +396,69 @@ def test_priceless_item_inside_labelled_section_keeps_the_labels():
     assert items["Chicken Tikka"]["category"] == "Tandoor"
     assert items["Malai Tikka"]["category"] == "Tandoor"
     assert [v["name"] for v in items["Malai Tikka"]["variants"]] == ["Half", "Full"]
+
+
+def test_price_printed_below_the_name_belongs_to_that_dish():
+    """Card-style menus: the dish, then its price on the next line (a number in the name stays in it)."""
+    result = parse_menu([
+        box("STARTERS", 50, 20, h=40),
+        box("Paneer Tikka", 50, 80),
+        box("₹ 240", 50, 112, h=26),
+        box("Chicken 65", 50, 160),
+        box("₹ 260", 50, 192, h=26),
+    ], 800)
+    got = {(i["name"], i["price"], i["category"]) for i in result["items"]}
+    assert got == {("Paneer Tikka", 240.0, "Starters"), ("Chicken 65", 260.0, "Starters")}
+
+
+def test_price_printed_before_the_name():
+    result = parse_menu([
+        box("SOUTH INDIAN", 50, 20, h=40),
+        box("120", 50, 80),
+        box("Masala Dosa", 160, 80),
+        box("90", 50, 120),
+        box("Plain Dosa", 160, 120),
+    ], 800)
+    got = {(i["name"], i["price"]) for i in result["items"]}
+    assert got == {("Masala Dosa", 120.0), ("Plain Dosa", 90.0)}
+
+
+def test_price_with_a_note_after_it():
+    result = parse_menu([
+        box("STARTERS", 50, 20, h=40),
+        box("Paneer Tikka", 50, 80),
+        box("₹240 (per plate)", 500, 80),
+        box("Veg Spring Roll", 50, 120),
+        box("₹180 (per plate)", 500, 120),
+        box("Crispy Corn", 50, 160),
+        box("₹150 (per plate)", 500, 160),
+    ], 800)
+    got = {(i["name"], i["price"]) for i in result["items"]}
+    assert got == {("Paneer Tikka", 240.0), ("Veg Spring Roll", 180.0), ("Crispy Corn", 150.0)}
+
+
+def test_price_column_title_is_not_part_of_the_heading():
+    result = parse_menu([
+        box("MAIN COURSE", 50, 20, h=40),
+        box("PRICE", 500, 25),
+        box("Dal Makhani", 50, 80),
+        box("220", 500, 80),
+        box("Kadai Paneer", 50, 120),
+        box("270", 500, 120),
+    ], 800)
+    assert result["categories"] == ["Main Course"]
+    assert {i["price"] for i in result["items"]} == {220.0, 270.0}
+
+
+def test_description_lines_under_a_dish_are_not_dishes():
+    result = parse_menu([
+        box("THALI", 50, 20, h=40),
+        box("Punjabi Thali", 50, 80),
+        box("229", 500, 80),
+        box("(Paneer Subji, Veg Subji, 2 Butter Roti, Dal Fry", 50, 112, h=22),
+        box("Plain Rice, Papad, Butter Milk)", 50, 136, h=22),
+        box("Gujarati Thali", 50, 180),
+        box("199", 500, 180),
+        box("Served with sweet, farsan and chaas", 50, 212, h=22),
+    ], 800)
+    assert {(i["name"], i["price"]) for i in result["items"]} == {("Punjabi Thali", 229.0), ("Gujarati Thali", 199.0)}

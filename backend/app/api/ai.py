@@ -151,7 +151,7 @@ async def start_menu_scan(
         label = _display_name(file, index)
         data = await _read_bounded(file, label)
         try:
-            images.append(await run_in_threadpool(menu_ocr.load_image, data))
+            images.append((menu_jobs.file_key(data), await run_in_threadpool(menu_ocr.load_image, data)))
         except menu_ocr.MenuImageError as exc:
             logger.info(f"[AI] Rejected menu upload '{label}': {exc}", extra=log_extra)
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"'{label}': {exc}")

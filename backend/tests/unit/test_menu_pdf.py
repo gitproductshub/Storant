@@ -13,10 +13,13 @@ def _text_pdf(pages):
     objects = {1: "<< /Type /Catalog /Pages 2 0 R >>", 3: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"}
     kids = []
     next_id = 4
+    def show(text):
+        if isinstance(text, list):  # kerned text: ["STA", 80, "RTERS"] -> [(STA) 80 (RTERS)] TJ
+            return "[" + " ".join(str(t) if isinstance(t, int) else f"({t})" for t in text) + "] TJ"
+        return f"({text.replace('(', '[').replace(')', ']')}) Tj"
+
     for lines in pages:
-        content = "".join(
-            f"BT /F1 {size} Tf {x} {842 - y} Td ({text.replace('(', '[').replace(')', ']')}) Tj ET\n" for x, y, size, text in lines
-        )
+        content = "".join(f"BT /F1 {size} Tf {x} {842 - y} Td {show(text)} ET\n" for x, y, size, text in lines)
         content_id, page_id = next_id, next_id + 1
         next_id += 2
         objects[content_id] = f"<< /Length {len(content)} >>\nstream\n{content}endstream"
@@ -100,3 +103,73 @@ def test_too_many_pages_is_refused(monkeypatch):
     monkeypatch.setattr(menu_pdf, "MAX_PDF_PAGES", 2)
     with pytest.raises(menu_pdf.MenuPdfError, match="limit is 2"):
         menu_pdf.page_count(_text_pdf([_menu_page("A", [("Tea", "10")])] * 3))
+
+
+def test_kerned_words_are_not_split():
+    """Designed PDFs kern letter pairs ("STA" + "RTERS"); the words must still read whole."""
+    data = _text_pdf([[
+        (60, 80, 18, ["STA", 80, "RTERS"]),
+        (60, 120, 11, ["Paneer T", 60, "ikka"]), (420, 120, 11, "240"),
+        (60, 142, 11, "Veg Spring Roll"), (420, 142, 11, "180"),
+    ]])
+    merged, modes = _read(data)
+    assert modes == ["text"]
+    assert merged["categories"] == ["Starters"]
+    assert {(i["name"], i["price"]) for i in merged["items"]} == {("Paneer Tikka", 240.0), ("Veg Spring Roll", 180.0)}
+
+
+def test_price_below_the_name_in_a_pdf():
+    data = _text_pdf([[
+        (60, 80, 18, "Starters"),
+        (60, 120, 12, "Paneer Tikka"), (60, 136, 11, "Rs. 240"),
+        (60, 170, 12, "Hara Bhara Kabab"), (60, 186, 11, "Rs. 199"),
+    ]])
+    merged, _ = _read(data)
+    assert {(i["category"], i["name"], i["price"]) for i in merged["items"]} == {
+        ("Starters", "Paneer Tikka", 240.0), ("Starters", "Hara Bhara Kabab", 199.0)}
+
+
+def test_uploading_the_same_pdf_again_continues_where_the_scan_stopped(monkeypatch):
+    """Pages read before a scan stopped are not read again; another business never gets them."""
+    import time
+    import uuid
+
+    from app.services import menu_jobs
+
+    def no_redis():
+        raise menu_jobs._RedisSkipped()
+
+    monkeypatch.setattr(menu_jobs, "_redis_client", no_redis)
+    monkeypatch.setattr(menu_jobs, "_db", lambda fn: None)  # memory copy only (no database in unit tests)
+    data = _text_pdf([
+        _menu_page("Pizza", [("Veg Pizza", "179")]),
+        _menu_page("Pasta", [("Red Pasta", "189")]),
+        _menu_page("Drinks", [("Cold Coffee", "90")]),
+    ])
+    tenant = str(uuid.uuid4())
+    key = menu_jobs.file_key(data)
+    page_one = {"items": [{"name": "Veg Pizza", "price": 179.0, "category": "Pizza", "variants": [], "confidence": 1.0}],
+                "categories": ["Pizza"], "lines": ["Pizza", "Veg Pizza 179"], "warnings": []}
+    menu_jobs.save_page(tenant, key, 1, page_one, "text")
+
+    read = []
+    real_read_page = menu_pdf.read_page
+    monkeypatch.setattr(menu_pdf, "read_page", lambda pdf, i: (read.append(i + 1), real_read_page(pdf, i))[1])
+
+    def run(tenant_id):
+        job_id = menu_jobs.start_pdf_job(tenant_id, data, "menu.pdf", 3)["id"]
+        for _ in range(200):
+            job = menu_jobs.get_job(job_id)
+            if job["status"] not in ("queued", "running"):
+                return job
+            time.sleep(0.05)
+        raise AssertionError("scan did not finish")
+
+    job = run(tenant)
+    assert job["status"] == "done" and job["resumed"] == 1
+    assert read == [2, 3]
+    assert {i["name"] for i in job["result"]["items"]} == {"Veg Pizza", "Red Pasta", "Cold Coffee"}
+
+    read.clear()
+    assert run(str(uuid.uuid4()))["resumed"] == 0
+    assert read == [1, 2, 3]

@@ -8,17 +8,22 @@ app then asks for the job's progress every few seconds until it is done.
   keeps memory predictable on a 512 MB server). Others wait in the queue and see their place in it.
 * Job state lives in Redis (any API worker can answer the progress question) and in this process's memory
   (used when Redis is down). Results expire after JOB_TTL.
-* If the server restarts mid-job the job is gone; the app sees "not found" and asks the user to try again.
+* Every page (or photo) read is also saved in the database (``menu_scan_pages``, kept 7 days) under the file's
+  fingerprint. If a scan stops part way (server restart, network gone, failure) and the same file is uploaded
+  again, the pages already read are taken from there and reading continues from the next page. The app uploads
+  again by itself when the server has forgotten a job and it still has the file.
 """
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import json
 import logging
 import queue
 import threading
 import time
 import uuid
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from app.core.config import settings
 from app.services import menu_ocr, menu_pdf
@@ -26,6 +31,9 @@ from app.services import menu_ocr, menu_pdf
 logger = logging.getLogger("tallyko")
 
 JOB_TTL = 6 * 3600
+# Bump when the parser changes, so a re-upload is read again instead of reusing pages read by the old parser
+PARSER_VERSION = 3
+PAGE_KEEP_DAYS = 7
 MAX_LINES = 3000  # raw OCR lines kept in a result (shown in the review screen); a 100-page PDF has many
 _KEY = "menuscan:{}"
 
@@ -48,6 +56,115 @@ class _RedisSkipped(Exception):
 def _redis_failed() -> None:
     global _redis_down_until
     _redis_down_until = time.time() + REDIS_RETRY_AFTER
+
+
+def file_key(data: bytes) -> str:
+    """Fingerprint of an uploaded file: the same file uploaded again continues its scan."""
+    return f"v{PARSER_VERSION}:{hashlib.sha256(data).hexdigest()}"
+
+
+# ---- Pages already read (resume) -------------------------------------------------------------------------
+# The database copy survives restarts; the memory copy covers a database that is down. Only the worker thread
+# touches the database, through its own event loop and connection (the API's pool belongs to another loop).
+
+_pages_memory: Dict[Tuple[str, str, int], Tuple[Dict[str, Any], str, float]] = {}
+_PAGES_MEMORY_MAX = 2000
+_db_loop: Optional[asyncio.AbstractEventLoop] = None
+_db_engine = None
+_db_down_until = 0.0
+
+
+def _db(fn: Callable[[Any], Any]) -> Any:
+    """Run ``await fn(connection)`` on the worker's own loop. Returns None when the database can't be used."""
+    global _db_loop, _db_engine, _db_down_until
+    if time.time() < _db_down_until:
+        return None
+
+    async def run() -> Any:
+        global _db_engine
+        if _db_engine is None:
+            from sqlalchemy.ext.asyncio import create_async_engine
+            from sqlalchemy.pool import NullPool
+
+            _db_engine = create_async_engine(settings.DATABASE_URL, poolclass=NullPool)
+        async with _db_engine.begin() as conn:
+            return await fn(conn)
+
+    try:
+        if _db_loop is None:
+            _db_loop = asyncio.new_event_loop()
+        return _db_loop.run_until_complete(asyncio.wait_for(run(), timeout=15))
+    except Exception as exc:
+        _db_down_until = time.time() + 60
+        logger.warning(f"[AI] Menu scan pages not saved/loaded from the database: {exc}")
+        return None
+
+
+def _tenant_uuid(tenant_id: str) -> Optional[uuid.UUID]:
+    try:
+        return uuid.UUID(str(tenant_id))
+    except ValueError:
+        return None
+
+
+def load_pages(tenant_id: str, key: str) -> Dict[int, Tuple[Dict[str, Any], str]]:
+    """Pages of this file already read for this business: ``{page: (result, mode)}``."""
+    found = {p: (r, m) for (t, k, p), (r, m, _ts) in list(_pages_memory.items()) if t == str(tenant_id) and k == key}
+    tid = _tenant_uuid(tenant_id)
+    if tid is None:
+        return found
+
+    async def select(conn):
+        from sqlalchemy import text
+
+        rows = await conn.execute(
+            text("SELECT page, mode, result FROM menu_scan_pages WHERE tenant_id = :t AND file_key = :k"),
+            {"t": tid, "k": key},
+        )
+        return rows.all()
+
+    for page, mode, result in _db(select) or []:
+        found.setdefault(int(page), (json.loads(result) if isinstance(result, str) else result, mode))
+    return found
+
+
+def save_page(tenant_id: str, key: str, page: int, result: Dict[str, Any], mode: str) -> None:
+    _pages_memory[(str(tenant_id), key, page)] = (result, mode, time.time())
+    if len(_pages_memory) > _PAGES_MEMORY_MAX:
+        for old in sorted(_pages_memory, key=lambda k: _pages_memory[k][2])[: len(_pages_memory) - _PAGES_MEMORY_MAX]:
+            _pages_memory.pop(old, None)
+    tid = _tenant_uuid(tenant_id)
+    if tid is None:
+        return
+
+    async def upsert(conn):
+        from sqlalchemy import text
+
+        await conn.execute(
+            text(
+                "INSERT INTO menu_scan_pages (id, tenant_id, file_key, page, mode, result, created_at) "
+                "VALUES (:id, :t, :k, :p, :m, CAST(:r AS JSON), now()) "
+                "ON CONFLICT (tenant_id, file_key, page) DO UPDATE SET mode = EXCLUDED.mode, "
+                "result = EXCLUDED.result, created_at = now()"
+            ),
+            {"id": uuid.uuid4(), "t": tid, "k": key, "p": page, "m": mode, "r": json.dumps(result)},
+        )
+
+    _db(upsert)
+
+
+def prune_pages() -> None:
+    """Forget pages read more than PAGE_KEEP_DAYS ago."""
+    cutoff = time.time() - PAGE_KEEP_DAYS * 86400
+    for k in [k for k, v in list(_pages_memory.items()) if v[2] < cutoff]:
+        _pages_memory.pop(k, None)
+
+    async def delete(conn):
+        from sqlalchemy import text
+
+        await conn.execute(text(f"DELETE FROM menu_scan_pages WHERE created_at < now() - interval '{PAGE_KEEP_DAYS} days'"))
+
+    _db(delete)
 
 
 def _redis_client():
@@ -150,6 +267,7 @@ def _new_job(tenant_id: str, kind: str, total: int, label: str) -> Dict[str, Any
         "done": 0,
         "total": total,
         "items_found": 0,
+        "resumed": 0,  # pages taken from an earlier scan of the same file
         "text_pages": 0,
         "ocr_pages": 0,
         "result": None,
@@ -167,6 +285,7 @@ def _finish(job_id: str, merged: Dict[str, Any], started: float) -> None:
     if job.get("cancelled"):
         _update(job_id, status="cancelled")
         return
+    prune_pages()
     _update(job_id, status="done", result=merged, items_found=len(merged["items"]), finished_at=time.time())
     logger.info(
         f"[AI] Menu scan {job_id} ({job.get('kind')}): {job.get('total')} page(s), {len(merged['items'])} item(s), "
@@ -175,20 +294,28 @@ def _finish(job_id: str, merged: Dict[str, Any], started: float) -> None:
     )
 
 
-def start_photo_job(tenant_id: str, images: List[Any]) -> Dict[str, Any]:
-    """Queue preprocessed photos (``menu_ocr.load_image`` output) for reading."""
+def start_photo_job(tenant_id: str, images: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    """Queue photos for reading: ``[(file_key(raw bytes), menu_ocr.load_image output), ...]``."""
     job = _new_job(tenant_id, "photos", len(images), f"{len(images)} photo(s)")
 
     def work(job_id: str) -> None:
         started = time.monotonic()
         results = []
-        for index, image in enumerate(images, start=1):
+        resumed = 0
+        for index, (key, image) in enumerate(images, start=1):
             if _cancelled(job_id):
                 _update(job_id, status="cancelled")
                 return
-            results.append(menu_ocr.extract_menu_from_image(image))
+            earlier = load_pages(tenant_id, key).get(1)
+            if earlier:
+                results.append(earlier[0])
+                resumed += 1
+            else:
+                result = menu_ocr.extract_menu_from_image(image)
+                save_page(tenant_id, key, 1, result, "ocr")
+                results.append(result)
             found = sum(len(r["items"]) for r in results)
-            _update(job_id, done=index, items_found=found, ocr_pages=index)
+            _update(job_id, done=index, items_found=found, ocr_pages=index - resumed, resumed=resumed)
         _finish(job_id, menu_ocr.merge_results(results), started)
 
     _queue.put((job["id"], work))
@@ -200,16 +327,25 @@ def start_pdf_job(tenant_id: str, data: bytes, filename: str, pages: int) -> Dic
     """Queue a validated PDF (``menu_pdf.page_count`` already checked it) for reading page by page."""
     job = _new_job(tenant_id, "pdf", pages, filename)
 
+    key = file_key(data)
+
     def work(job_id: str) -> None:
         started = time.monotonic()
+        earlier = load_pages(tenant_id, key)
         results = []
-        text_pages = ocr_pages = 0
-        for number, _total, result, mode in menu_pdf.iter_pages(data, should_stop=lambda: _cancelled(job_id)):
+        text_pages = ocr_pages = resumed = 0
+        for number, _total, result, mode in menu_pdf.iter_pages(
+            data, should_stop=lambda: _cancelled(job_id), earlier=earlier
+        ):
             results.append(result)
+            if mode == "earlier":
+                resumed += 1
+            elif mode in ("text", "ocr"):
+                save_page(tenant_id, key, number, result, mode)
             text_pages += mode == "text"
             ocr_pages += mode == "ocr"
             found = sum(len(r["items"]) for r in results)
-            _update(job_id, done=number, items_found=found, text_pages=text_pages, ocr_pages=ocr_pages)
+            _update(job_id, done=number, items_found=found, text_pages=text_pages, ocr_pages=ocr_pages, resumed=resumed)
         if _cancelled(job_id):
             _update(job_id, status="cancelled")
             return
@@ -222,6 +358,6 @@ def start_pdf_job(tenant_id: str, data: bytes, filename: str, pages: int) -> Dic
 
 def public_view(job: Dict[str, Any]) -> Dict[str, Any]:
     """What the app sees (no tenant id)."""
-    view = {k: job.get(k) for k in ("id", "kind", "label", "status", "done", "total", "items_found", "text_pages", "ocr_pages", "result", "error")}
+    view = {k: job.get(k) for k in ("id", "kind", "label", "status", "done", "total", "items_found", "resumed", "text_pages", "ocr_pages", "result", "error")}
     view["queue_position"] = queue_position(job["id"]) if job.get("status") == "queued" else 0
     return view

@@ -4,17 +4,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation, type Href } from 'expo-router';
 import { catalogApi } from '@/api/endpoints';
 import { ApiError, errorMessage } from '@/api/client';
-import type { MenuScanJob, MenuScanResult } from '@/api/types';
+import type { MenuScanResult } from '@/api/types';
 import { useLayout, useTheme } from '@/theme/ThemeProvider';
 import { Button, Card, IconButton, Screen, Text, toast } from '@/components/ui';
 import { TopDialogHost, confirmTop } from '../dialogs';
-import { can, useRole } from '@/store/auth';
+import { can, useAuth, useRole } from '@/store/auth';
 import { useData } from '@/store/data';
 import { syncNow, useNet } from '@/lib/sync';
 import { NoAccess } from '../components';
 import { kitchenDefault, plural } from '../utils';
 import { MAX_PHOTOS, PickError, buildMenuForm, pickPhotos, preparePhoto, releasePhoto, type MenuPhoto, type PickSource } from './photos';
-import { MAX_PDF_PAGES, ScanFailed, buildPdfForm, pickPdf, scanFraction, waitForScan, type MenuPdf } from './pdf';
+import { MAX_PDF_PAGES, ScanFailed, buildPdfForm, pickPdf, scanFraction, type MenuPdf } from './pdf';
+import {
+  cancelMenuScan, clearMenuScan, retryMenuScan, scanOwnsPhoto, scanStage, startMenuScan, useMenuScan,
+  type MenuScanState,
+} from './scanStore';
 import { blankRow, existingNameSet, rowsFromScan, toImportItems, type ReviewRow } from './review';
 import { ReviewStep, type ImportOptions } from './ReviewStep';
 import { brand } from '@/config/brand';
@@ -45,8 +49,10 @@ function MenuScanFlow() {
   const [step, setStep] = useState<Step>('pick');
   const [photos, setPhotos] = useState<MenuPhoto[]>([]);
   const [pdf, setPdf] = useState<MenuPdf | null>(null);
-  const [job, setJob] = useState<MenuScanJob | null>(null);
-  const jobId = useRef<string | null>(null);
+  // The scan itself runs in the background (scanStore): leaving this screen doesn't stop it
+  const bg = useMenuScan();
+  const tenantId = useAuth((s) => s.session?.tenantId ?? null);
+  const reviewedResult = useRef<MenuScanResult | null>(null);
   const [preparing, setPreparing] = useState(0);
   const [error, setError] = useState<ScanError | null>(null);
   const [scan, setScan] = useState<MenuScanResult | null>(null);
@@ -60,7 +66,6 @@ function MenuScanFlow() {
   const [result, setResult] = useState<{ created: number; skipped: string[] } | null>(null);
   const [existingNames, setExistingNames] = useState<Set<string>>(() => existingNameSet(useData.getState().products));
   const [existingCategories, setExistingCategories] = useState<string[]>(() => useData.getState().categories.filter((c) => c.is_active).map((c) => c.name));
-  const runId = useRef(0);
   const photosRef = useRef(photos);
   useEffect(() => {
     photosRef.current = photos;
@@ -73,9 +78,31 @@ function MenuScanFlow() {
     catalogApi.categories().then((c) => { if (alive) setExistingCategories(c.map((x) => x.name)); }).catch(() => {});
     return () => {
       alive = false;
-      photosRef.current.forEach((p) => releasePhoto(p));
+      // Photos a running scan still needs are freed by the scan when it is done with them
+      photosRef.current.forEach((p) => { if (!scanOwnsPhoto(p.key)) releasePhoto(p); });
     };
   }, []);
+
+  // The menu was read (maybe while the owner was on another screen): open the review
+  useEffect(() => {
+    const res = bg.phase === 'ready' ? bg.result : null;
+    if (!res || reviewedResult.current === res || step === 'done') return;
+    reviewedResult.current = res;
+    setScan(res);
+    if (!res.items.length) {
+      clearMenuScan();
+      setError({
+        title: tr('catalog.scan_MenuScanScreen.no_menu_items_found'),
+        message: tr('catalog.scan_MenuScanScreen.we_could_not_find_item_names_with_prices'),
+        icon: 'search-outline',
+      });
+      setStep('pick');
+      return;
+    }
+    setError(null);
+    setRows(rowsFromScan(res.items, existingNames, existingCategories));
+    setStep('review');
+  }, [bg.phase, bg.result, step, existingNames, existingCategories]);
 
   // Don't lose a reviewed list to an accidental back press
   const unsaved = step === 'review' && rows.length > 0 && !importing;
@@ -83,11 +110,11 @@ function MenuScanFlow() {
     if (!unsaved) return undefined;
     const sub = navigation.addListener('beforeRemove' as any, (e: any) => {
       e.preventDefault();
-      void confirmTop({ title: tr('catalog.scan_MenuScanScreen.leave_without_importing'), message: tr('catalog.scan_MenuScanScreen.the_items_you_reviewed_will_be_lost'), confirmLabel: tr('catalog.scan_MenuScanScreen.leave'), danger: true })
+      void confirmTop({ title: tr('catalog.scan_MenuScanScreen.leave_without_importing'), message: tr(bg.result ? 'catalog.scan_bg.leave_review_message' : 'catalog.scan_MenuScanScreen.the_items_you_reviewed_will_be_lost'), confirmLabel: tr('catalog.scan_MenuScanScreen.leave'), danger: true })
         .then((ok) => { if (ok) navigation.dispatch(e.data.action); });
     });
     return sub;
-  }, [navigation, unsaved]);
+  }, [navigation, unsaved, bg.result]);
 
   const addPdf = async () => {
     setError(null);
@@ -135,51 +162,31 @@ function MenuScanFlow() {
   const canRead = pdf ? !pdf.error : photos.length > 0 && !photos.some((p) => p.error);
 
   const read = async () => {
-    if (!canRead) return;
+    if (!canRead) {
+      if (bg.phase === 'failed' && bg.canRetry) retryMenuScan(); // the file is still in the app: send it again
+      return;
+    }
     if (!online) {
       setError({ title: tr('catalog.scan_MenuScanScreen.you_are_offline'), message: tr('catalog.scan_MenuScanScreen.reading_a_menu_photo_needs_an_internet'), icon: 'cloud-offline-outline' });
       return;
     }
     setError(null);
-    const id = ++runId.current;
-    setJob(null);
-    jobId.current = null;
-    setStep('reading');
     try {
-      // Upload, then the server reads the menu in the background while we show its progress
+      // Upload, then the server reads the menu in the background; the app follows it from any screen.
+      // The same file sent again continues from the pages the server already read.
       const form = pdf ? await buildPdfForm(pdf) : await buildMenuForm(photos);
-      const started = await catalogApi.startMenuScan(form);
-      if (id !== runId.current) {
-        void catalogApi.cancelMenuScan(started.id).catch(() => {});
-        return;
-      }
-      jobId.current = started.id;
-      const res = await waitForScan(started, (j) => { if (id === runId.current) setJob(j); }, () => id !== runId.current);
-      if (id !== runId.current || !res) return; // cancelled
-      setScan(res);
-      if (!res.items.length) {
-        setError({
-          title: tr('catalog.scan_MenuScanScreen.no_menu_items_found'),
-          message: tr('catalog.scan_MenuScanScreen.we_could_not_find_item_names_with_prices'),
-          icon: 'search-outline',
-        });
-        setStep('pick');
-        return;
-      }
-      setRows(rowsFromScan(res.items, existingNames, existingCategories));
-      setStep('review');
+      const source = pdf
+        ? { kind: 'pdf' as const, label: pdf.name, count: 1 }
+        : { kind: 'photos' as const, label: plural(photos.length, 'photo'), count: photos.length };
+      reviewedResult.current = null;
+      startMenuScan(form, source, pdf ? [] : photos, tenantId);
     } catch (e) {
-      if (id !== runId.current) return;
       setError(describeError(e));
-      setStep('pick');
     }
   };
 
   const cancelRead = () => {
-    runId.current += 1;
-    // Free the server too: a 100-page PDF would otherwise keep it busy
-    if (jobId.current) void catalogApi.cancelMenuScan(jobId.current).catch(() => {});
-    jobId.current = null;
+    cancelMenuScan();
     setStep('pick');
     toast.info(tr('catalog.scan_MenuScanScreen.stopped_reading_the_menu'));
   };
@@ -205,6 +212,7 @@ function MenuScanFlow() {
       }
       setResult({ created, skipped });
       setStep('done');
+      clearMenuScan(); // imported: the background scan is finished with
       void syncNow();
     } catch (e) {
       toast.error(describeError(e).message);
@@ -214,10 +222,10 @@ function MenuScanFlow() {
   };
 
   const restart = () => {
+    clearMenuScan();
     photos.forEach((p) => releasePhoto(p));
     setPhotos([]);
     setPdf(null);
-    setJob(null);
     setRows([]);
     setScan(null);
     setResult(null);
@@ -234,33 +242,38 @@ function MenuScanFlow() {
     else router.replace('/menu' as Href);
   };
 
+  const busy = bg.phase === 'uploading' || bg.phase === 'reading';
   const subtitle = {
     pick: 'Photograph your printed menu — we read the items and prices for you',
     reading: tr('catalog.scan_pdf.reading_subtitle'),
     review: 'Check the list, fix anything we misread, then import',
     done: 'Your menu is ready',
-  }[step];
+  }[busy ? 'reading' : step];
+
+  const shownStep: Step = busy ? 'reading' : step;
+  const shownError = error ?? (bg.phase === 'failed' ? describeError(bg.error) : null);
+  const canTryAgain = canRead || (bg.phase === 'failed' && bg.canRetry);
 
   return (
     <Screen
       title={tr('catalog.scan_MenuScanScreen.scan_menu_photo')}
       subtitle={subtitle}
       actions={<Button title={isPhone ? undefined : tr('catalog.scan_MenuScanScreen.back_to_menu')} icon="arrow-back" variant="secondary" onPress={back} accessibilityLabel={tr('catalog.scan_MenuScanScreen.back_to_menu')} />}
-      toolbar={<Steps step={step} />}
-      scroll={step !== 'review'}
-      contentStyle={step === 'review' ? { flex: 1 } : undefined}
-      maxWidth={step === 'review' ? 1280 : 1040}
+      toolbar={<Steps step={shownStep} />}
+      scroll={shownStep !== 'review'}
+      contentStyle={shownStep === 'review' ? { flex: 1 } : undefined}
+      maxWidth={shownStep === 'review' ? 1280 : 1040}
     >
-      {step === 'pick' ? (
+      {shownStep === 'pick' ? (
         <View style={[styles.pickGrid, !isWide && { flexDirection: 'column' }]}>
           <View style={{ flex: isWide ? 1.6 : undefined, gap: 16, alignSelf: 'stretch' }}>
             {!online ? (
               <Notice icon="cloud-offline-outline" tone="warning" title={tr('catalog.scan_MenuScanScreen.no_internet_connection')} message={tr('catalog.scan_MenuScanScreen.reading_a_menu_photo_needs_internet_you')} />
             ) : null}
-            {error ? (
-              <Notice icon={error.icon} tone="danger" title={error.title} message={error.message}
+            {shownError ? (
+              <Notice icon={shownError.icon} tone="danger" title={shownError.title} message={shownError.message}
                 action={<View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                  {canRead ? <Button title={tr('common.try_again')} icon="refresh" size="sm" onPress={read} /> : null}
+                  {canTryAgain ? <Button title={tr('common.try_again')} icon="refresh" size="sm" onPress={() => void read()} /> : null}
                   <Button title={tr('catalog.scan_MenuScanScreen.type_items_instead')} size="sm" variant="secondary" onPress={typeInstead} />
                 </View>} />
             ) : null}
@@ -349,15 +362,15 @@ function MenuScanFlow() {
         </View>
       ) : null}
 
-      {step === 'reading' ? <Reading photos={photos} pdf={pdf} job={job} onCancel={cancelRead} /> : null}
+      {shownStep === 'reading' ? <Reading photos={photos} scan={bg} onCancel={cancelRead} onLeave={back} /> : null}
 
-      {step === 'review' ? (
+      {shownStep === 'review' ? (
         <ReviewStep rows={rows} setRows={setRows} scan={scan} settings={settings} options={options} setOptions={setOptions}
           importing={importing} onImport={doImport} onRescan={restart} />
       ) : null}
 
       <TopDialogHost />
-      {step === 'done' && result ? (
+      {shownStep === 'done' && result ? (
         <Done result={result} onMenu={back} onAgain={restart} />
       ) : null}
     </Screen>
@@ -466,32 +479,32 @@ function Tips({ wide }: { wide: boolean }) {
   );
 }
 
-function Reading({ photos, pdf, job, onCancel }: { photos: MenuPhoto[]; pdf: MenuPdf | null; job: MenuScanJob | null; onCancel: () => void }) {
+function Reading({ photos, scan, onCancel, onLeave }: { photos: MenuPhoto[]; scan: MenuScanState; onCancel: () => void; onLeave: () => void }) {
   const { colors } = useTheme();
+  const { isPhone } = useLayout();
+  const { job } = scan;
+  const isPdf = scan.source?.kind === 'pdf';
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    const started = Date.now();
-    const id = setInterval(() => setElapsed((Date.now() - started) / 1000), 1000);
+    const started = scan.startedAt || Date.now();
+    const tick = () => setElapsed(Math.max(0, (Date.now() - started) / 1000));
+    tick();
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [scan.startedAt]);
   // Real progress from the server (pages read / pages); before it answers, the upload is in progress
   const progress = job ? scanFraction(job) : 0;
-  const pageWord = pdf ? 'page' : 'photo';
-  const stage = !job
-    ? tr('catalog.scan_pdf.uploading')
-    : job.status === 'queued' && job.queue_position > 0
-      ? tr('catalog.scan_pdf.waiting_in_line', { n: job.queue_position })
-      : job.total > 1
-        ? tr('catalog.scan_pdf.reading_page_of', { page: Math.min(job.done + 1, job.total), total: job.total })
-        : tr('catalog.scan_pdf.reading_names_and_prices');
+  const pageWord = isPdf ? 'page' : 'photo';
+  const stage = scanStage(scan);
+  const resumed = job?.resumed ?? 0;
   const minutes = Math.floor(elapsed / 60);
   const clock = `${minutes}:${String(Math.floor(elapsed % 60)).padStart(2, '0')}`;
   return (
     <Card style={styles.reading}>
       <View style={styles.readingThumbs}>
-        {pdf ? (
+        {isPdf || !photos.length ? (
           <View style={[styles.readingThumb, styles.readingPdf, { borderColor: colors.border, backgroundColor: colors.surfaceSunken }]}>
-            <Ionicons name="document-text" size={40} color={colors.primary} />
+            <Ionicons name={isPdf ? 'document-text' : 'images-outline'} size={40} color={colors.primary} />
           </View>
         ) : photos.slice(0, 5).map((p, i) => (
           <Image key={p.key} source={{ uri: p.previewUri }} style={[styles.readingThumb, { borderColor: colors.border, transform: [{ rotate: `${(i - (photos.length - 1) / 2) * 5}deg` }] }]} />
@@ -505,8 +518,17 @@ function Reading({ photos, pdf, job, onCancel }: { photos: MenuPhoto[]; pdf: Men
       <Text variant="small" tone="subtle" align="center">
         {job ? `${plural(job.done, pageWord)} / ${job.total} · ${tr('catalog.scan_pdf.items_found', { n: job.items_found })} · ${clock}` : clock}
       </Text>
-      <Text variant="small" tone="subtle" align="center" style={{ maxWidth: 420 }}>{tr('catalog.scan_pdf.keep_open')}</Text>
-      <Button title={tr('common.cancel')} variant="secondary" onPress={onCancel} />
+      {resumed ? (
+        <Text variant="smallStrong" tone="success" align="center">{tr('catalog.scan_bg.resumed', { n: resumed })}</Text>
+      ) : null}
+      <View style={[styles.freeNote, { backgroundColor: colors.primarySoft }]}>
+        <Ionicons name="phone-portrait-outline" size={18} color={colors.primary} />
+        <Text variant="small" style={{ flex: 1 }}>{tr('catalog.scan_bg.free_to_leave')}</Text>
+      </View>
+      <View style={[{ flexDirection: 'row', gap: 10 }, isPhone && { flexDirection: 'column', alignSelf: 'stretch' }]}>
+        <Button title={tr('catalog.scan_bg.keep_using_app')} icon="apps-outline" onPress={onLeave} full={isPhone} testID="scan-keep-using" />
+        <Button title={tr('common.cancel')} variant="secondary" onPress={onCancel} full={isPhone} />
+      </View>
     </Card>
   );
 }
@@ -577,6 +599,7 @@ const styles = StyleSheet.create({
   readingThumb: { width: 76, height: 104, borderRadius: 8, borderWidth: 2, marginHorizontal: -10 },
   readingPdf: { alignItems: 'center', justifyContent: 'center', marginHorizontal: 0 },
   pdfRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 12, padding: 12 },
+  freeNote: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, padding: 12, alignSelf: 'stretch', marginHorizontal: 8 },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden', alignSelf: 'stretch', marginHorizontal: 24 },
   barFill: { height: '100%', borderRadius: 4 },
   done: { alignItems: 'center', gap: 12, paddingVertical: 40, maxWidth: 640, width: '100%', alignSelf: 'center' },

@@ -3,7 +3,7 @@
 Modules by domain:
   accounts   – global_vendors, tenant_configs, subscriptions, global_users (not tenant-scoped)
   business   – locations, users (staff), business_settings, tenant_counters, brands, sales_channels
-  catalog    – product_categories, products, product_variants
+  catalog    – product_categories, products, product_variants, menu_scan_pages
   sales      – tables, customers, orders, kots, order_items, payments
   inventory  – inventory_logs
   access     – roles, audit_logs
@@ -14,7 +14,7 @@ Modules by domain:
 from app.models.base import Base, NAMING_CONVENTION, TENANT_RLS, child_rls
 from app.models.accounts import GlobalVendor, TenantConfig, Subscription, GlobalUser, UserSession
 from app.models.business import Location, TenantUser, BusinessSettings, TenantCounter, Brand, SalesChannel
-from app.models.catalog import ProductCategory, Product, ProductVariant, ProductVersion
+from app.models.catalog import ProductCategory, Product, ProductVariant, ProductVersion, MenuScanPage
 from app.models.sales import TableEntity, Customer, Order, KOT, OrderItem, Payment
 from app.models.inventory import InventoryLog
 from app.models.access import Role, AuditLog
@@ -27,7 +27,7 @@ __all__ = [
     "GlobalVendor", "TenantConfig", "Subscription", "GlobalUser", "UserSession",
     "PlatformSetting", "SubscriptionOffer", "SubscriptionRequest", "OwnerRequest", "ProductVersion",
     "Location", "TenantUser", "BusinessSettings", "TenantCounter", "Brand", "SalesChannel",
-    "ProductCategory", "Product", "ProductVariant",
+    "ProductCategory", "Product", "ProductVariant", "MenuScanPage",
     "TableEntity", "Customer", "Order", "KOT", "OrderItem", "Payment",
     "InventoryLog",
     "Role", "AuditLog",

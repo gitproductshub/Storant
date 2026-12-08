@@ -77,3 +77,19 @@ class ProductVersion(TenantScoped, Base):
     changed_by_staff_id = Column(UUID(as_uuid=True), nullable=True)
     changed_by_name = Column(String, nullable=True)
     created_at = created_at_column()
+
+
+class MenuScanPage(TenantScoped, Base):
+    """One page (or photo) of a menu scan that has been read, so a scan that stopped (network, server restart)
+    continues from where it was when the same file is uploaded again. ``file_key`` is ``v<parser>:<sha256>`` of
+    the uploaded file; ``page`` counts from 1 (a photo is page 1 of its own file). Rows older than 7 days are
+    deleted by the scan worker (app/services/menu_jobs.py)."""
+    __tablename__ = "menu_scan_pages"
+    __table_args__ = (UniqueConstraint("tenant_id", "file_key", "page"), TENANT_RLS)
+
+    id = uuid_pk()
+    file_key = Column(String(80), nullable=False)
+    page = Column(Integer, nullable=False)
+    mode = Column(String(10), nullable=False)  # text | ocr
+    result = Column(JSON, nullable=False)  # menu_ocr.parse_menu output for this page
+    created_at = created_at_column()

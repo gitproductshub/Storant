@@ -50,7 +50,8 @@ backend/  FastAPI (Python 3.11)
                          payments/hourly/top items/staff numbers shared by Reports and Home),
                          audit.py, counters.py, settings_service.py, auth_service.py, menu_ocr.py (photo OCR + parser),
                          menu_pdf.py (PDF menus: text from the file, scanned pages OCR'd), menu_jobs.py (background
-                         menu scans with progress: POST/GET/DELETE /ai/menu/jobs; Redis + in-memory state)
+                         menu scans with progress: POST/GET/DELETE /ai/menu/jobs; Redis + in-memory state; pages read
+                         are saved in menu_scan_pages so a re-uploaded file resumes)
   app/api/               auth, catalog, orders, tables, kitchen, inventory, crm, reports (+ /reports/staff), admin (settings/modules/channels/brands/staff),
                          access (/access/me, roles, audit), offers, email, taxes, subscription (owner renewal; works while locked),
                          owner (owner-only watch list + requests to Tallyko), platform (super admin), sync, public, integrations, ai,

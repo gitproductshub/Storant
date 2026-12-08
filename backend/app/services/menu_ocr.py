@@ -204,8 +204,12 @@ DEFAULT_LABELS = {2: ["Half", "Full"], 3: ["Small", "Medium", "Large"]}
 # Column-header words such as "ITEM  PRICE" / "Particulars  Rate".
 HEADER_WORDS = {
     "item", "items", "price", "prices", "rate", "rates", "amount", "particulars", "description",
-    "qty", "quantity", "rs", "inr", "sr", "no", "s.no", "sno", "sl", "name", "dish", "dishes",
+    "qty", "quantity", "rs", "inr", "sr", "no", "s.no", "sno", "sl", "name", "dish", "dishes", "mrp",
 }
+# Words that title a price column ("STARTERS ........ PRICE"): dropped from the end of a heading
+PRICE_HEADER_WORDS = {"price", "prices", "rate", "rates", "amount", "rs", "inr", "mrp", "cost"}
+# Notes printed next to a price ("₹240 per plate")
+UNIT_WORDS = {"per", "plate", "plates", "pc", "pcs", "piece", "pieces", "each", "only", "glass", "cup", "bowl", "kg", "gm", "ml"}
 
 _PHONE_RE = re.compile(r"(?:\+?91[\s-]*)?(?:\d[\s-]?){9,}\d")
 _PHONE_WORD_RE = re.compile(r"\b(ph|phone|mob|mobile|tel|call|contact|whatsapp|cell)\b\.?", re.I)
@@ -287,7 +291,9 @@ class _Row:
     labels: List[Tuple[str, float]] = field(default_factory=list)    # variant header labels
     used: List[_Box] = field(default_factory=list)
     ctx_labels: List[Tuple[str, float]] = field(default_factory=list)  # section labels for variants
-    kind: str = "noise"  # "priced" | "text" | "labels" | "noise"
+    kind: str = "noise"  # "priced" | "text" | "labels" | "prices" (a price alone) | "noise"
+    weak: bool = False  # the price is a number inside the name's own text ("Chicken 65")
+    full_name: str = ""  # the name with that number, used when a price turns up on the line below
 
     @property
     def cy(self) -> float:
@@ -440,6 +446,11 @@ def _is_name_like(box: _Box) -> bool:
     words = [w for w in re.findall(r"[A-Za-z]+", box.text)]
     if _letters(box.text) < 3 or not words:
         return False
+    toks = _tokenize_box(box)
+    if toks and toks[0].kind in ("price", "cur"):
+        return False  # "₹240 (per plate)": a price with a note, not a dish
+    if sum(1 for w in words if w.lower() in UNIT_WORDS) == len(words):
+        return False
     return not all(w.lower() in VARIANT_LABELS or w.lower() in HEADER_WORDS for w in words)
 
 
@@ -490,12 +501,16 @@ def _split_columns(boxes: List[_Box], image_width: Optional[float]) -> List[List
         left = [b for b in boxes if left_edge <= b.cx < g]
         # Only look up to the next candidate gutter: the strip right of a name|price gap holds just
         # prices, while the strip right of a real column gap starts with item names.
-        right = [b for b in boxes if g <= b.cx < next_g]
+        right = [b for b in boxes if g <= b.cx < next_g and not _is_noise_text(b.text)]
+        names_right = sum(1 for b in right if _is_name_like(b))
         if (
             len(left) >= 3
             and len(right) >= 2
-            and any(_box_has_price(b) for b in left)
-            and sum(1 for b in right if _is_name_like(b)) >= 2
+            # several prices on the left ("Chicken 65" alone doesn't make a priced column)
+            and sum(1 for b in left if _box_has_price(b)) >= 2
+            and names_right >= 2
+            # a price column with the page title straddling it isn't a column of dishes
+            and names_right >= 0.3 * len(right)
         ):
             splits.append(g)
             left_edge = g
@@ -598,19 +613,54 @@ def _parse_row(boxes: List[_Box], labels: List[Tuple[str, float]]) -> _Row:
         saw_sep = False
         i -= 1
 
+    def strong(t: _Tok) -> bool:
+        """A number that is surely a price: has a ₹/Rs mark or stands alone (its own box / column)."""
+        return t.kind == "price" and (t.cur or pure_price_box.get(t.box, False))
+
     name_toks = toks[: i + 1]
+    loose = [
+        t for t in name_toks
+        if strong(t) and not re.fullmatch(r"\(?\d{1,3}[.)]", t.text)  # "12." / "3)" are serial numbers
+    ]
+    if loose and not any(strong(t) for t in accepted):
+        # The price isn't at the end of the line: "240  Paneer Tikka", "₹240 (per plate)", "Dosa ₹120 Bestseller".
+        # Any lone number on the row is taken as its price; a number inside the name stays ("Chicken 65").
+        price_boxes = {t.box for t in loose}
+        first_x = {b: min(t.x for t in loose if t.box == b) for b in price_boxes}
+        loose_ids = {id(t) for t in loose}
+        name_toks = [t for t in toks if id(t) not in loose_ids]
+        # Words after the price in the price's own box are a note ("(per plate)"), not part of the name.
+        name_toks = [t for t in name_toks if not (t.box in price_boxes and t.x > first_x[t.box])]
+        accepted = list(reversed(loose[-4:]))
+
     while name_toks and name_toks[-1].kind in ("sep", "cur"):
         name_toks.pop()
+    # "STARTERS ........ PRICE": the column title printed apart at the end of a heading isn't part of it.
+    if not accepted:
+        while (
+            len(name_toks) >= 2
+            and name_toks[-1].kind == "word"
+            and name_toks[-1].text.strip(".:()").lower() in PRICE_HEADER_WORDS
+            and name_toks[-2].box != name_toks[-1].box
+        ):
+            name_toks.pop()
     name = _clean_name(" ".join(t.text for t in name_toks if t.kind != "cur"))
     used_idx = {t.box for t in name_toks} | {t.box for t in accepted}
     row.used = [b for b in kept if b.idx in used_idx] or kept
     row.prices = [(t.value, t.x) for t in reversed(accepted)]
+    # "Chicken 65": the only number is part of the name's own text. Kept as the price, but a price printed
+    # just below (card-style menus) wins and the number goes back into the name.
+    row.weak = bool(accepted) and not any(strong(t) for t in accepted)
+    if row.weak:
+        row.full_name = _clean_name(" ".join(t.text for t in toks if t.kind != "cur"))
 
     words = re.findall(r"[A-Za-z]+", name)
     if words and all(w.lower() in HEADER_WORDS for w in words):  # "ITEM  PRICE" column headers
         return row
     if _letters(name) < 2:
-        return row  # price-only row ("lines that are only numbers"), or garbage
+        if row.prices and not words:
+            row.kind = "prices"  # only a price: belongs to the dish on the line above (card-style menus)
+        return row
     row.name = name
     row.kind = "priced" if row.prices else "text"
     return row
@@ -679,8 +729,9 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
     for column in columns:  # left to right; category/labels carry over (newspaper-style flow)
         rows = [_parse_row(row_boxes, []) for row_boxes in _group_rows(column)]
         lines.extend(r.raw for r in rows)
+        rows = _attach_loose_prices(rows)
 
-        significant = [r for r in rows if r.kind != "noise"]
+        significant = [r for r in rows if r.kind not in ("noise", "prices")]
         stats = _column_stats(significant)
         for pos, row in enumerate(significant):
             prev = significant[pos - 1] if pos > 0 else None
@@ -725,7 +776,7 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
                 section_active = True
             elif nxt is not None and nxt.kind == "text" and _is_all_caps(row.raw) and _is_all_caps(nxt.raw):
                 continue  # restaurant name / super-heading stacked above a heading
-            elif section_active and _looks_like_item_name(row.name):
+            elif section_active and _looks_like_item_name(row.name) and not _is_description(row, prev, stats):
                 items.append(_make_item(row, category))  # item whose price was not read
             # else: title/preamble or a description line -> skipped (still present in "lines")
 
@@ -745,6 +796,52 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
     if low:
         warnings.append(f"{low} item(s) were read with low confidence; please double-check them.")
     return {"items": items, "categories": categories, "lines": lines, "warnings": warnings}
+
+
+def _attach_loose_prices(rows: List[_Row]) -> List[_Row]:
+    """A price alone on its line belongs to the dish just above it: card-style menus print the name, maybe a
+    description, then the price below; others centre the price beside a name + description block."""
+    out: List[_Row] = []
+    for row in rows:
+        if row.kind == "prices":
+            near = [r for r in reversed(out) if r.kind != "noise"][:2]
+            target = near[0] if near else None
+            # Skip a smaller-font description line between the dish and its price.
+            if (
+                len(near) == 2
+                and near[0].kind == "text"
+                and near[1].kind in ("text", "priced")
+                and near[0].h <= 0.85 * near[1].h
+                and near[1].h <= 1.25 * row.h  # ...but not a big heading above the dish
+            ):
+                target = near[1]
+            if (
+                target is not None
+                and (target.kind == "text" or (target.kind == "priced" and target.weak))
+                and row.cy - target.cy <= 3.0 * max(target.h, row.h)
+                and _looks_like_item_name(target.full_name or target.name)
+            ):
+                if target.kind == "priced":
+                    target.name = target.full_name  # "Chicken 65" + "₹ 260" below
+                target.prices = row.prices
+                target.kind = "priced"
+                target.weak = False
+                target.used = (target.used or target.boxes) + (row.used or row.boxes)
+                continue
+        out.append(row)
+    return out
+
+
+def _is_description(row: _Row, prev: Optional[_Row], stats: Dict[str, float]) -> bool:
+    """A line describing the dish above ("Served hot with chutney"), not a dish of its own."""
+    if prev is None or prev.kind not in ("priced", "text"):
+        return False
+    if row.h <= 0.85 * stats["item_h"]:
+        return True  # smaller font than the dishes
+    if row.name.count(")") > row.name.count("("):
+        return True  # the end of a bracket opened on the line above: "Plain Rice, Papad, Butter Milk)"
+    words = [w for w in re.split(r"[\s,]+", row.name) if w]
+    return len(words) >= 4 and ("," in row.name or sum(1 for w in words if w[0].islower()) >= 2)
 
 
 def _column_stats(rows: List[_Row]) -> Dict[str, float]:

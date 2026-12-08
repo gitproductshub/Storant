@@ -10,6 +10,7 @@ import { startSync } from '@/lib/sync';
 import { AppNav } from '@/components/nav/AppNav';
 import { SubscriptionBanner } from '@/components/SubscriptionBanner';
 import { FloorAnnouncer } from '@/features/ops/FloorAnnouncer';
+import { MenuScanBanner } from '@/features/catalog/scan/MenuScanBanner';
 import { useSubscription } from '@/store/subscription';
 import { rememberReturnPath } from '@/lib/returnTo';
 import { t } from '@/i18n';
@@ -88,6 +89,8 @@ export default function AppLayout() {
         <Tabs.Screen name="more" options={{ title: t('common.more'), href: null }} />
       </Tabs>
       <FloorAnnouncer />
+      {/* A menu scan keeps running while the owner works elsewhere */}
+      <MenuScanBanner />
     </View>
   );
 }
