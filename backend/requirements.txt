@@ -18,3 +18,5 @@ tzdata==2025.2
 Pillow==13.0.0
 pillow-heif==1.8.1
 rapidocr-onnxruntime==1.2.3
+# PDF menus: text straight from the PDF, scanned pages rendered for OCR (PDFium, Apache-2.0 / BSD-3)
+pypdfium2==5.15.2

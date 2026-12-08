@@ -1752,6 +1752,26 @@
       "small_medium_large": "Small / Medium / Large",
       "regular_large": "Regular / Large",
       "no_gst": "No GST"
+    },
+    "scan_pdf": {
+      "upload_pdf": "Upload PDF menu",
+      "or_pdf": "· or upload the whole menu as one PDF (up to {{pages}} pages).",
+      "pdf_menu": "PDF menu",
+      "pdf_hint": "Up to {{pages}} pages, 30 MB. Text in the PDF is read directly; scanned pages are read like photos and take longer.",
+      "remove_pdf": "Remove PDF",
+      "read_pdf": "Read PDF menu",
+      "not_a_pdf": "This file is not a PDF. Choose a .pdf file.",
+      "too_big": "This PDF is {{size}} MB — the limit is {{max}} MB. Split it into smaller files.",
+      "could_not_open": "Could not open the PDF.",
+      "could_not_read": "Could not read the menu. Please try again with a clearer photo or PDF.",
+      "scan_expired": "The server restarted before the menu was read. Please upload it again.",
+      "reading_subtitle": "Large menus and scanned pages can take a few minutes",
+      "uploading": "Uploading…",
+      "waiting_in_line": "Waiting for {{n}} other menu(s) to finish…",
+      "reading_page_of": "Reading page {{page}} of {{total}}…",
+      "reading_names_and_prices": "Reading names and prices…",
+      "items_found": "{{n}} items found",
+      "keep_open": "Keep this screen open. You can cancel any time."
     }
   },
   "customers": {

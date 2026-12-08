@@ -1,6 +1,11 @@
-"""AI menu upload: photograph a printed/board menu and get editable items back.
+"""AI menu upload: photograph a printed/board menu (or upload a PDF menu) and get editable items back.
 
-OCR runs locally (RapidOCR on onnxruntime, CPU) - no paid or external APIs. See app/services/menu_ocr.py.
+OCR runs locally (RapidOCR on onnxruntime, CPU) - no paid or external APIs. See app/services/menu_ocr.py,
+menu_pdf.py (PDF pages) and menu_jobs.py (background reading with progress).
+
+The app uses ``POST /ai/menu/jobs`` + ``GET /ai/menu/jobs/{id}``: the upload answers at once and the menu is
+read in the background, so a slow server or a 100-page PDF never runs into a request time limit.
+``POST /ai/menu/extract`` (wait for the result in one request) is kept for older app builds.
 """
 import logging
 import time
@@ -11,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.core.rate_limit import rate_limit
 from app.core.security import TokenData, get_current_user
-from app.services import menu_ocr
+from app.services import menu_jobs, menu_ocr, menu_pdf
 
 logger = logging.getLogger("tallyko")
 
@@ -29,20 +34,25 @@ def _display_name(file: UploadFile, index: int) -> str:
     return name[:80] if name else f"file {index}"
 
 
-async def _read_bounded(file: UploadFile, label: str) -> bytes:
-    """Read an upload in chunks, refusing anything over MAX_FILE_BYTES without buffering all of it."""
+async def _read_bounded(file: UploadFile, label: str, limit: int = MAX_FILE_BYTES) -> bytes:
+    """Read an upload in chunks, refusing anything over ``limit`` bytes without buffering all of it."""
     buf = bytearray()
     while True:
         chunk = await file.read(READ_CHUNK)
         if not chunk:
             break
         buf.extend(chunk)
-        if len(buf) > MAX_FILE_BYTES:
+        if len(buf) > limit:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"'{label}' is larger than {MAX_FILE_BYTES // (1024 * 1024)} MB.",
+                detail=f"'{label}' is larger than {limit // (1024 * 1024)} MB.",
             )
     return bytes(buf)
+
+
+def _is_pdf(file: UploadFile) -> bool:
+    name = (file.filename or "").lower()
+    return name.endswith(".pdf") or (file.content_type or "").lower() == "application/pdf"
 
 
 async def _extract(request: Request, files: List[UploadFile], current_user: TokenData) -> dict:
@@ -101,6 +111,80 @@ async def extract_menu(
     """
     await rate_limit(request, requests=RATE_LIMIT_REQUESTS, window=RATE_LIMIT_WINDOW)
     return await _extract(request, files, current_user)
+
+
+@router.post("/menu/jobs", status_code=status.HTTP_202_ACCEPTED)
+async def start_menu_scan(
+    request: Request,
+    files: List[UploadFile] = File(..., description="1-5 menu photos (JPEG, PNG, WEBP or HEIC, max 10 MB each) or one PDF (max 30 MB, 100 pages)"),
+    current_user: TokenData = Depends(get_current_user),
+):
+    """Start reading a menu in the background. Answers at once with the job; poll ``GET /ai/menu/jobs/{id}``.
+
+    Photos are validated (decoded) and a PDF is opened and its pages counted before the job is queued, so a
+    bad file is refused here with a 400 instead of failing later.
+    """
+    await rate_limit(request, requests=RATE_LIMIT_REQUESTS, window=RATE_LIMIT_WINDOW)
+    log_extra = {"trace_id": getattr(request.state, "trace_id", "N/A"), "tenant_id": current_user.tenant_id}
+    if not files:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Choose menu photos or a PDF.")
+
+    if any(_is_pdf(f) for f in files):
+        if len(files) != 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Upload one PDF at a time, without photos.")
+        file = files[0]
+        label = _display_name(file, 1)
+        data = await _read_bounded(file, label, menu_pdf.MAX_PDF_BYTES)
+        try:
+            pages = await run_in_threadpool(menu_pdf.page_count, data)
+        except menu_pdf.MenuPdfError as exc:
+            logger.info(f"[AI] Rejected menu PDF '{label}': {exc}", extra=log_extra)
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"'{label}': {exc}")
+        job = menu_jobs.start_pdf_job(current_user.tenant_id, data, label, pages)
+        logger.info(f"[AI] Menu PDF queued: {pages} page(s), job {job['id']}", extra=log_extra)
+        return menu_jobs.public_view(job)
+
+    if len(files) > MAX_FILES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Upload between 1 and {MAX_FILES} menu photos at a time.")
+    images = []
+    for index, file in enumerate(files, start=1):
+        label = _display_name(file, index)
+        data = await _read_bounded(file, label)
+        try:
+            images.append(await run_in_threadpool(menu_ocr.load_image, data))
+        except menu_ocr.MenuImageError as exc:
+            logger.info(f"[AI] Rejected menu upload '{label}': {exc}", extra=log_extra)
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"'{label}': {exc}")
+    job = menu_jobs.start_photo_job(current_user.tenant_id, images)
+    logger.info(f"[AI] Menu photos queued: {len(images)} photo(s), job {job['id']}", extra=log_extra)
+    return menu_jobs.public_view(job)
+
+
+def _own_job(job_id: str, current_user: TokenData) -> dict:
+    job = menu_jobs.get_job(job_id) if len(job_id) <= 64 else None
+    # Another business's job looks exactly like a missing one
+    if not job or job.get("tenant_id") != str(current_user.tenant_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "SCAN_NOT_FOUND", "message": "This menu scan has expired or the server restarted. Please upload the menu again."},
+        )
+    return job
+
+
+@router.get("/menu/jobs/{job_id}")
+async def menu_scan_status(job_id: str, current_user: TokenData = Depends(get_current_user)):
+    """Progress of a menu scan: ``status`` queued | running | done | failed | cancelled, ``done`` / ``total``
+    pages, ``items_found``, ``queue_position``; ``result`` (same shape as ``/ai/menu/extract``) once done."""
+    job = await run_in_threadpool(_own_job, job_id, current_user)
+    return menu_jobs.public_view(job)
+
+
+@router.delete("/menu/jobs/{job_id}")
+async def cancel_menu_scan(job_id: str, current_user: TokenData = Depends(get_current_user)):
+    """Stop a scan (the page being read finishes first)."""
+    await run_in_threadpool(_own_job, job_id, current_user)
+    await run_in_threadpool(menu_jobs.cancel_job, job_id)
+    return {"ok": True}
 
 
 @router.post("/upload-menu")

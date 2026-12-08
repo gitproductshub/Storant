@@ -144,7 +144,9 @@ def run_ocr(img: Image.Image) -> List[list]:
 
     engine = _get_engine()
     with _infer_lock:
-        result, _elapse = engine(np.asarray(img))
+        # No text-direction classifier: photos are already turned upright from their EXIF data, and skipping it
+        # reads a menu page ~30% faster with the same result (matters on small 0.1-CPU servers).
+        result, _elapse = engine(np.asarray(img), use_cls=False)
     return list(result or [])
 
 
@@ -187,7 +189,16 @@ VARIANT_LABELS = {
     "regular": "Regular", "reg": "Regular", "single": "Single", "double": "Double", "triple": "Triple",
     "mini": "Mini", "jumbo": "Jumbo", "family": "Family", "personal": "Personal",
     "glass": "Glass", "jug": "Jug", "bottle": "Bottle", "cup": "Cup", "pitcher": "Pitcher",
+    "patiyala": "Patiyala", "patiala": "Patiyala",
 }
+
+# A row made only of sizes ("20 CM", "250ML 600ML", "12 inch") describes the section, it is not an item or heading.
+_SIZE_ONLY_RE = re.compile(
+    r"^\s*(?:\d+(?:\.\d+)?\s*(?:ml|ltr|l|cl|cm|mm|inch|inches|in|\"|gm|g|kg|oz|pc|pcs|piece|pieces)\.?[\s/|,&-]*)+$",
+    re.I,
+)
+# "Aloo 264.00 Onion" (two dishes on one line): a decimal price in the middle of a name splits it
+_INNER_PRICE_RE = re.compile(r"\s(\d{1,5}\.\d{1,2})\s")
 DEFAULT_LABELS = {2: ["Half", "Full"], 3: ["Small", "Medium", "Large"]}
 
 # Column-header words such as "ITEM  PRICE" / "Particulars  Rate".
@@ -349,6 +360,8 @@ def _is_noise_text(text: str) -> bool:
     """Box-level noise: contact details, licences, timings, footers, titles, garbage."""
     t = text.strip()
     if sum(1 for c in t if c.isalnum()) <= 1:
+        return True
+    if _SIZE_ONLY_RE.match(t):
         return True
     if _PHONE_RE.search(t) or _GSTIN_RE.search(t) or _LICENSE_RE.search(t) or _WEB_RE.search(t):
         return True
@@ -684,15 +697,30 @@ def parse_menu(ocr_results: Optional[Sequence[Sequence[Any]]], image_width: Opti
                     # Re-parse knowing the label columns, so prices aligned under them become variants.
                     row = _parse_row(row.boxes, labels)
                     row.ctx_labels = labels
-                items.append(_make_item(row, category))
+                items.extend(_split_inline_items(_make_item(row, category)))
                 section_active = True
             elif (
                 nxt is not None
                 and nxt.kind in ("priced", "labels")
                 and _looks_like_heading(row.name)
-                and _has_heading_signal(row, prev, stats)
+                # A size header ("Regular  Patiyala") comes right under a section heading, never under a dish
+                and (nxt.kind == "labels" or _has_heading_signal(row, prev, stats))
             ):
                 category = row.name  # heading: a text row followed by priced rows
+                labels = []
+                section_active = True
+            elif (
+                nxt is not None
+                and nxt.kind == "text"
+                and pos + 2 < len(significant)
+                and significant[pos + 2].kind in ("priced", "labels")
+                and _looks_like_heading(row.name)
+                and _looks_like_heading(nxt.name)
+                and _has_heading_signal(row, prev, stats)
+                and _has_heading_signal(nxt, row, stats)
+            ):
+                # Two headings stacked ("Soup Se Swagat" over "Regular Soup"): the lower one names the section
+                category = row.name
                 labels = []
                 section_active = True
             elif nxt is not None and nxt.kind == "text" and _is_all_caps(row.raw) and _is_all_caps(nxt.raw):
@@ -750,6 +778,23 @@ def _make_item(row: _Row, category: Optional[str]) -> Dict[str, Any]:
     used = row.used or row.boxes
     confidence = round(sum(b.score for b in used) / len(used), 2) if used else 0.0
     return {"name": row.name, "price": price, "category": category, "variants": variants, "confidence": confidence}
+
+
+def _split_inline_items(item: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """'Aloo 264.00 Onion' priced 279 -> Aloo 264 and Onion 279 (several dishes printed on one line).
+
+    Only a decimal price ("264.00") splits a name: plain numbers stay ("Chicken 65", "7 Up").
+    """
+    if item["variants"] or item["price"] is None:
+        return [item]
+    parts = _INNER_PRICE_RE.split(f" {item['name']} ")
+    if len(parts) < 3:
+        return [item]
+    names = [_clean_name(p) for p in parts[0::2]]
+    prices = [_parse_price_value(p) for p in parts[1::2]] + [item["price"]]
+    if len(names) != len(prices) or any(_letters(n) < 2 for n in names) or any(p is None for p in prices):
+        return [item]
+    return [{**item, "name": n, "price": p} for n, p in zip(names, prices)]
 
 
 def _dedupe(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

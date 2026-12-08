@@ -384,6 +384,25 @@ export interface MenuScanItem {
 
 export interface MenuScanResult { items: MenuScanItem[]; categories: string[]; lines: string[]; warnings: string[] }
 
+/** A menu being read in the background (POST /ai/menu/jobs, GET /ai/menu/jobs/{id}). */
+export interface MenuScanJob {
+  id: string;
+  kind: 'photos' | 'pdf';
+  label: string;
+  status: 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+  /** Pages (photos or PDF pages) read so far, out of `total` */
+  done: number;
+  total: number;
+  items_found: number;
+  /** PDF pages whose text came straight from the file / pages read with OCR */
+  text_pages: number;
+  ocr_pages: number;
+  /** Other scans this server reads first (0 = being read or next) */
+  queue_position: number;
+  result: MenuScanResult | null;
+  error: string | null;
+}
+
 export interface SyncPullResponse {
   server_time: string;
   full: boolean;

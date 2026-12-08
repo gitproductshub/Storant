@@ -1,6 +1,6 @@
 import { api, headerJson, headerNumber, request } from './client';
 import type {
-  AuthResponse, BusinessSettings, Brand, Category, Customer, KitchenTicket, MenuScanResult, Order, OrderCreateInput,
+  AuthResponse, BusinessSettings, Brand, Category, Customer, KitchenTicket, MenuScanJob, MenuScanResult, Order, OrderCreateInput,
   OrderItemInput, PaymentInput, DiscountInput, Product, PublicMenu, SalesChannel, SalesSummary, StaffMember, StockLevels, StockRow,
   SyncPullResponse, TableInfo, BusinessType, Role, AccessInfo,
 } from './types';
@@ -25,6 +25,9 @@ export interface BulkProductsBody {
   category_id?: string | null;
   channel?: string;
 }
+
+/** Uploading menu photos or a PDF (up to 30 MB) to start a background scan; reading has no time limit. */
+export const SCAN_UPLOAD_TIMEOUT_MS = 180_000;
 
 /** Time limit for reading menu photos: 1 minute for the upload plus 90 s per photo (photos are read one by one). */
 export function scanTimeoutMs(photoCount: number): number {
@@ -56,6 +59,14 @@ export const catalogApi = {
   /** A dense menu page can take ~30 s to read on a small server, plus the upload on a slow phone network. */
   scanMenu: (form: FormData, photoCount = 1) =>
     request<MenuScanResult>('POST', '/ai/menu/extract', { form, timeoutMs: scanTimeoutMs(photoCount) }),
+  /**
+   * Menu photos or one PDF: the server answers as soon as the upload is checked and reads the menu in the
+   * background; poll `menuScan(id)` for progress. Only the upload has a time limit (a 30 MB PDF on a slow network).
+   */
+  startMenuScan: (form: FormData) =>
+    request<MenuScanJob>('POST', '/ai/menu/jobs', { form, timeoutMs: SCAN_UPLOAD_TIMEOUT_MS }),
+  menuScan: (id: string) => api.get<MenuScanJob>(`/ai/menu/jobs/${encodeURIComponent(id)}`),
+  cancelMenuScan: (id: string) => api.delete<{ ok: boolean }>(`/ai/menu/jobs/${encodeURIComponent(id)}`),
 };
 
 export const ordersApi = {

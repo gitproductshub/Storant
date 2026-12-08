@@ -48,7 +48,9 @@ backend/  FastAPI (Python 3.11)
                          dashboard.py (Home widget catalog: permissions × plan keys × business type, money removed per person),
                          dashboard_cache.py (Redis, local fallback when Redis is down/slow), sales_window.py ("today", "sold",
                          payments/hourly/top items/staff numbers shared by Reports and Home),
-                         audit.py, counters.py, settings_service.py, auth_service.py, menu_ocr.py
+                         audit.py, counters.py, settings_service.py, auth_service.py, menu_ocr.py (photo OCR + parser),
+                         menu_pdf.py (PDF menus: text from the file, scanned pages OCR'd), menu_jobs.py (background
+                         menu scans with progress: POST/GET/DELETE /ai/menu/jobs; Redis + in-memory state)
   app/api/               auth, catalog, orders, tables, kitchen, inventory, crm, reports (+ /reports/staff), admin (settings/modules/channels/brands/staff),
                          access (/access/me, roles, audit), offers, email, taxes, subscription (owner renewal; works while locked),
                          owner (owner-only watch list + requests to Tallyko), platform (super admin), sync, public, integrations, ai,
@@ -183,7 +185,8 @@ Docs: `docs/diagrams/` holds Mermaid (`mermaid/*.mmd`, rendered SVGs) and draw.i
 ## Known gaps (verify before relying on these; remove when fixed)
 
 1. Aggregator auto-ingest needs Swiggy/Zomato partner approval; manual entry + signed webhook are what exists.
-2. OCR reads Latin script only (no Hindi/Devanagari); handwritten boards are poor.
+2. OCR reads Latin script only (no Hindi/Devanagari); handwritten boards are poor. On a 0.1-CPU free server one photo /
+   scanned PDF page takes minutes (menu scans run as background jobs, so nothing times out, but a long scanned PDF is slow).
 3. Native Bluetooth printing is untested on physical printers in this environment (unit-tested byte output only). `react-native-bluetooth-classic` is an RC on the RN legacy-module interop layer.
 4. Session revocation of a single device is checked in Redis (fails open if Redis is down); whole-business sign-outs use the session version and always apply.
 5. Dedicated-DB tenants: no provisioning or per-tenant migration loop yet.
