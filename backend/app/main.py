@@ -89,6 +89,11 @@ async def lifespan(app: FastAPI):
         tasks.append(asyncio.create_task(run_worker(stop)))
     if settings.JOB_SCHEDULER_ENABLED:
         tasks.append(asyncio.create_task(run_scheduler(stop)))
+    if settings.OCR_WARMUP:
+        # Menu-photo OCR models load in the background; requests are served meanwhile
+        import threading
+        from app.services.menu_ocr import warm_up
+        threading.Thread(target=warm_up, name="ocr-warmup", daemon=True).start()
     yield
     stop.set()
     if tasks:

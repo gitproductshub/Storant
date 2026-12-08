@@ -14,6 +14,7 @@ import { syncNow } from '@/lib/sync';
 import { endSession } from '@/lib/signOut';
 import { DevicesSection } from '@/features/subscription/DevicesSection';
 import { useTheme } from '@/theme/ThemeProvider';
+import { systemThemeIcon } from '@/theme/deviceIcon';
 import { SettingsFrame } from './SettingsFrame';
 import { Callout, FieldRow, FormSection } from './components';
 import { ROLE_LABEL } from './sections';
@@ -105,7 +106,7 @@ export default function AccountScreen() {
 
       <FormSection title={t('settings.AccountScreen.appearance')} description={t('settings.AccountScreen.applies_to_this_device')}>
         <Segmented value={theme} onChange={(v) => setPrefs({ theme: v })}
-          options={[{ value: 'system', label: t('common.system'), icon: 'desktop-outline' }, { value: 'light', label: t('settings.AccountScreen.light'), icon: 'sunny-outline' }, { value: 'dark', label: t('settings.AccountScreen.dark'), icon: 'moon-outline' }]} />
+          options={[{ value: 'system', label: t('common.system'), icon: systemThemeIcon() }, { value: 'light', label: t('settings.AccountScreen.light'), icon: 'sunny-outline' }, { value: 'dark', label: t('settings.AccountScreen.dark'), icon: 'moon-outline' }]} />
         <Text variant="small" tone="subtle">{t('settings.AccountScreen.system_follows_your_device_s_light_dark')}</Text>
       </FormSection>
 

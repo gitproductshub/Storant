@@ -69,12 +69,84 @@
         height: 100%;
         flex: 1;
       }
+      /* Shown while the app's code downloads (slow phone networks), so a scanned QR menu is never a blank page */
+      #boot {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 24px; text-align: center; color: #5A4D73; background-color: #FBF9FF; z-index: 1;
+        font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      html[data-theme='dark'] #boot { color: #BFB2D8; background-color: #130D26; }
+      #boot-spin {
+        width: 36px; height: 36px; border-radius: 50%; border: 4px solid rgba(81, 33, 138, 0.18); border-top-color: #51218A;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      html[data-theme='dark'] #boot-spin { border-color: rgba(139, 92, 214, 0.25); border-top-color: #8B5CD6; }
+      #boot-slow { display: none; max-width: 320px; }
+      #boot-reload {
+        display: none; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; cursor: pointer;
+        background: #51218A; color: #fff; font: 600 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      html[data-theme='dark'] #boot-reload { background: #8B5CD6; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
     </style>
   </head>
 
   <body>
     <noscript>You need to enable JavaScript to run Storant.</noscript>
     <div id="root"></div>
+    <div id="boot" role="status" aria-live="polite">
+      <div id="boot-spin"></div>
+      <div id="boot-text">Loading…</div>
+      <div id="boot-slow">Still loading. Check your internet connection.</div>
+      <button id="boot-reload" type="button" onclick="location.reload()">Reload</button>
+    </div>
+    <script>
+      // Loading screen until the app draws its first screen. Text follows the saved app language, else the phone's.
+      (function () {
+        var boot = document.getElementById('boot');
+        var root = document.getElementById('root');
+        var lang = 'en';
+        try {
+          var raw = window.localStorage.getItem('tallyko.prefs');
+          lang = (raw && JSON.parse(raw).state && JSON.parse(raw).state.language) || '';
+        } catch (e) {}
+        if (!lang) lang = ((navigator.language || 'en').slice(0, 2)).toLowerCase();
+        var T = {
+          en: ['Loading…', 'Still loading. Check your internet connection.', 'Reload'],
+          hi: ['लोड हो रहा है…', 'अभी भी लोड हो रहा है। अपना इंटरनेट कनेक्शन जाँचें।', 'फिर से लोड करें'],
+          gu: ['લોડ થઈ રહ્યું છે…', 'હજી લોડ થઈ રહ્યું છે. તમારું ઇન્ટરનેટ કનેક્શન તપાસો.', 'ફરી લોડ કરો'],
+        }[lang] || null;
+        if (T) {
+          document.getElementById('boot-text').textContent = T[0];
+          document.getElementById('boot-slow').textContent = T[1];
+          document.getElementById('boot-reload').textContent = T[2];
+        }
+        var slow = setTimeout(function () {
+          document.getElementById('boot-slow').style.display = 'block';
+          document.getElementById('boot-reload').style.display = 'inline-block';
+        }, 20000);
+        var started = false;
+        function hide() {
+          clearTimeout(slow);
+          if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+        }
+        function done() {
+          if (!root || !root.firstChild) return false;
+          // The app is running: never keep the cover longer than 4 s from here, even on a screen without text
+          if (!started) { started = true; setTimeout(hide, 4000); }
+          // The app has drawn something visible (not just its empty wrapper)
+          if (!(root.innerText || '').trim() && !root.querySelector('img,svg,canvas,input')) return false;
+          hide();
+          return true;
+        }
+        if (window.MutationObserver && root) {
+          var mo = new MutationObserver(function () { if (done()) mo.disconnect(); });
+          mo.observe(root, { childList: true, subtree: true, characterData: true });
+        } else {
+          setTimeout(hide, 8000);
+        }
+      })();
+    </script>
     <script>
       // Offline app shell. Only registered on production builds served over HTTPS/localhost by Caddy,
       // never on the Expo dev server (it would cache stale bundles while developing).

@@ -124,6 +124,20 @@ export function publicOrigin(): string {
   return getServerUrl().replace(/\/api\/v\d+\/?$/, '').replace(/\/+$/, '');
 }
 
+/**
+ * True when the ordering link points at this computer itself (localhost / 127.0.0.1), or at the API port of a dev
+ * server, which a guest's phone can't open: the scanned QR code would show nothing. Open Storant from its network
+ * address or live domain before printing QR codes.
+ */
+export function qrLinkUnreachable(origin: string = publicOrigin()): boolean {
+  try {
+    const u = new URL(origin);
+    return ['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(u.hostname) || u.port === '8000';
+  } catch {
+    return true;
+  }
+}
+
 export function tableOrderUrl(tenantId: string, tableId: string): string {
   return `${publicOrigin()}/store/${tenantId}?table=${tableId}`;
 }

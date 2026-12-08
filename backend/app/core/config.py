@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     EMAIL_WORKER_ENABLED: bool = True
     # Daily 01:00 IST subscription check (signs out businesses whose subscription ended). One replica runs it per day.
     JOB_SCHEDULER_ENABLED: bool = True
+    # Load the menu-photo OCR models when the API starts (background thread), so the first scan after a restart
+    # doesn't run past the app's time limit. Costs ~150 MB of memory per API worker.
+    OCR_WARMUP: bool = True
     # Public web address of the app (links in emails, e.g. the online store)
     PUBLIC_APP_URL: str = "http://localhost:8081"
 

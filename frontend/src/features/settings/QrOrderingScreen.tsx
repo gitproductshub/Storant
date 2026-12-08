@@ -16,7 +16,7 @@ import { hasAccess, useAccessInfo } from '@/store/access';
 import { useData } from '@/store/data';
 import { useTheme } from '@/theme/ThemeProvider';
 import { printTableQrs } from '@/features/ops/tableQr';
-import { tableOrderUrl } from '@/features/ops/common';
+import { publicOrigin, qrLinkUnreachable, tableOrderUrl } from '@/features/ops/common';
 import { SettingsFrame, confirmDiscard } from './SettingsFrame';
 import { Callout, ChoiceChips, FormSection, Hairline, SaveBar, SettingSwitch, copyText, monoFont } from './components';
 import { validateUpi } from './validation';
@@ -252,6 +252,11 @@ function QrOrderingSettings() {
         {tables.data && !activeTables.length ? (
           <EmptyState icon="grid-outline" title={tr('common.no_tables_yet')} message={tr('settings.QrOrderingScreen.add_your_tables_first_each_one_gets_its')}
             action={{ label: tr('common.add_tables'), icon: 'add', onPress: () => void go('/tables') }} />
+        ) : null}
+        {activeTables.length && qrLinkUnreachable() ? (
+          <Callout tone="danger" icon="warning-outline" title={tr('ops.common.qr_link_unreachable_title')}>
+            {tr('ops.common.qr_link_unreachable_message', { v: publicOrigin() })}
+          </Callout>
         ) : null}
         {activeTables.length ? (
           <>

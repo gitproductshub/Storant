@@ -23,7 +23,7 @@ import { useData } from '@/store/data';
 import { useBadges } from '@/store/badges';
 import { printBill, printErrorMessage } from '@/lib/billing';
 import { money } from '@/lib/format';
-import { ActionMenu as ListSheet, ChipRow, Grid, Notice, tableOrderUrl, type MenuAction } from './common';
+import { ActionMenu as ListSheet, ChipRow, Grid, Notice, publicOrigin, qrLinkUnreachable, tableOrderUrl, type MenuAction } from './common';
 import { TableForm } from './TableForm';
 import { printTableQrs } from './tableQr';
 import { billName, kitchenProgress } from '../pos/runningBill';
@@ -616,6 +616,9 @@ function QrSheet({ visible, onClose, tables, tenantId, businessName, qrEnabled }
       {!qrEnabled ? (
         <Notice tone="warning" title={tr('ops.TablesScreen.qr_ordering_is_off')} message={tr('ops.TablesScreen.codes_will_open_your_menu_but_guests_can')}
           action={{ label: tr('ops.TablesScreen.open_settings'), onPress: () => { onClose(); router.push('/settings'); } }} />
+      ) : null}
+      {qrLinkUnreachable() ? (
+        <Notice tone="danger" title={tr('ops.common.qr_link_unreachable_title')} message={tr('ops.common.qr_link_unreachable_message', { v: publicOrigin() })} />
       ) : null}
       {visible ? (
         <ScrollView style={{ maxHeight: 560 }}>

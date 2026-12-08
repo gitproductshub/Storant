@@ -26,6 +26,11 @@ export interface BulkProductsBody {
   channel?: string;
 }
 
+/** Time limit for reading menu photos: 1 minute for the upload plus 90 s per photo (photos are read one by one). */
+export function scanTimeoutMs(photoCount: number): number {
+  return 60_000 + 90_000 * Math.min(5, Math.max(1, Math.round(photoCount) || 1));
+}
+
 export const catalogApi = {
   categories: () => api.get<Category[]>('/catalog/categories'),
   createCategory: (name: string) => api.post<Category>('/catalog/categories', { name }),
@@ -48,7 +53,9 @@ export const catalogApi = {
   bulkProducts: (body: BulkProductsBody) => api.post<{ updated: number; skipped: { id: string; reason: string }[] }>('/catalog/products/bulk', body, { timeoutMs: 60000 }),
   bulkImport: (items: { name: string; price: number; category?: string | null; variants?: { name: string; price: number }[]; tax_rate?: number | null; is_veg?: boolean | null }[], print_to_kitchen = true) =>
     api.post<{ created: number; skipped: string[] }>('/catalog/bulk-import', { items, print_to_kitchen, skip_duplicates: true }),
-  scanMenu: (form: FormData) => request<MenuScanResult>('POST', '/ai/menu/extract', { form, timeoutMs: 120000 }),
+  /** A dense menu page can take ~30 s to read on a small server, plus the upload on a slow phone network. */
+  scanMenu: (form: FormData, photoCount = 1) =>
+    request<MenuScanResult>('POST', '/ai/menu/extract', { form, timeoutMs: scanTimeoutMs(photoCount) }),
 };
 
 export const ordersApi = {

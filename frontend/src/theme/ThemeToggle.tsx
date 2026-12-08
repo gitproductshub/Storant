@@ -2,9 +2,11 @@ import React from 'react';
 import { PillMenu } from '@/components/ui/PillMenu';
 import { usePrefs } from '@/store/prefs';
 import { t } from '@/i18n';
+import { systemThemeIcon } from './deviceIcon';
 
 type Mode = 'system' | 'light' | 'dark';
-const ICON = { system: 'desktop-outline', light: 'sunny-outline', dark: 'moon-outline' } as const;
+// "System" shows the device it follows: a computer on desktop, a phone or tablet on those
+const ICON = { get system() { return systemThemeIcon(); }, light: 'sunny-outline', dark: 'moon-outline' } as const;
 const label = (m: Mode) => (m === 'system' ? t('common.system') : m === 'light' ? t('settings.AccountScreen.light') : t('settings.AccountScreen.dark'));
 
 /**

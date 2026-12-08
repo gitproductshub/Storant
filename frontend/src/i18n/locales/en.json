@@ -2318,7 +2318,9 @@
       "bill_copied_paste_it_into_whatsapp_or_sms": "Bill copied — paste it into WhatsApp or SMS",
       "sharing_is_not_available_in_this_browser": "Sharing is not available in this browser.",
       "dismiss": "Dismiss",
-      "loading": "Loading"
+      "loading": "Loading",
+      "qr_link_unreachable_title": "Guests' phones can't open these QR codes",
+      "qr_link_unreachable_message": "They point to {{v}}, which only works on this computer, so a scanned code shows a blank page. Open Storant from its network address (for example http://192.168.1.10:8081) or your live website, then print the QR codes again."
     },
     "floorLogic": {
       "yesterday": "Yesterday",

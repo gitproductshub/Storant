@@ -124,7 +124,7 @@ function MenuScanFlow() {
     setStep('reading');
     try {
       const form = await buildMenuForm(photos);
-      const res = await catalogApi.scanMenu(form);
+      const res = await catalogApi.scanMenu(form, photos.length);
       if (id !== runId.current) return; // cancelled
       setScan(res);
       if (!res.items.length) {

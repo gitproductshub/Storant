@@ -249,3 +249,12 @@ async def test_extract_is_rate_limited_per_ip(client, tenant_a):
         statuses.append(resp.status_code)
     assert statuses[:5] == [400] * 5
     assert statuses[5] == 429
+
+
+def test_ocr_warm_up_loads_the_engine_before_the_first_scan():
+    """The API loads the OCR models at startup (settings.OCR_WARMUP) so the first scan after a restart is fast."""
+    from app.services import menu_ocr
+
+    assert settings.OCR_WARMUP is True
+    assert menu_ocr.warm_up() is True
+    assert menu_ocr._engine is not None

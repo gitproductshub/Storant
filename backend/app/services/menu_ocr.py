@@ -18,6 +18,7 @@ import math
 import re
 import statistics
 import threading
+import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -145,6 +146,27 @@ def run_ocr(img: Image.Image) -> List[list]:
     with _infer_lock:
         result, _elapse = engine(np.asarray(img))
     return list(result or [])
+
+
+def warm_up() -> bool:
+    """Load the OCR models and run one small read, so the first real menu scan doesn't pay for it.
+
+    Loading the models and onnxruntime's first inference took ~45 s + ~30 s on a cold server, which pushed the
+    first scan after every restart past the app's time limit. Called once per API worker at startup, in a
+    background thread (never blocks requests). Returns False if the engine could not be loaded.
+    """
+    from PIL import ImageDraw
+
+    started = time.monotonic()
+    try:
+        sample = Image.new("RGB", (640, 160), "white")
+        ImageDraw.Draw(sample).text((20, 60), "Paneer Tikka 250", fill="black")
+        run_ocr(sample)
+    except Exception:
+        logger.exception("[AI] OCR warm-up failed (menu scans will load the engine on first use)")
+        return False
+    logger.info(f"[AI] OCR engine ready in {time.monotonic() - started:.1f}s")
+    return True
 
 
 def extract_menu_from_image(img: Image.Image) -> Dict[str, Any]:

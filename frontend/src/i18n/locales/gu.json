@@ -1123,7 +1123,9 @@
       "bill_copied_paste_it_into_whatsapp_or_sms": "બિલ કૉપિ થયું — WhatsApp કે SMS માં પેસ્ટ કરો",
       "sharing_is_not_available_in_this_browser": "આ બ્રાઉઝરમાં શેર કરવું ઉપલબ્ધ નથી.",
       "dismiss": "બંધ કરો",
-      "loading": "લોડ થઈ રહ્યું છે"
+      "loading": "લોડ થઈ રહ્યું છે",
+      "qr_link_unreachable_title": "મહેમાનોના ફોન આ QR કોડ ખોલી શકશે નહીં",
+      "qr_link_unreachable_message": "આ {{v}} પર લઈ જાય છે, જે ફક્ત આ કમ્પ્યુટર પર જ ચાલે છે, એટલે સ્કેન કરતાં પેજ ખાલી દેખાય છે. Storant ને તેના નેટવર્ક સરનામા (જેમ કે http://192.168.1.10:8081) અથવા તમારી લાઇવ વેબસાઇટ પરથી ખોલો, પછી QR કોડ ફરી પ્રિન્ટ કરો."
     },
     "floorLogic": {
       "yesterday": "ગઈકાલે",
