@@ -139,6 +139,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         content={"success": False, "error": {"code": "VALIDATION_ERROR", "message": f"{field}: {first.get('msg', 'Invalid input')}", "details": errors}},
     )
 
+# Order matters: the middleware added last runs outermost. CORS goes last so every response carries the CORS
+# headers, including the 500 that TracingMiddleware returns for an unhandled error. Otherwise the browser
+# hides the 500 behind a CORS error and the app can only say "Cannot reach the server".
+app.add_middleware(TracingMiddleware)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
@@ -148,7 +152,6 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-Trace-ID", "X-Storant-Signature", "X-Tallyko-Signature"],
     expose_headers=["X-Trace-ID", "X-Total-Count", "X-Counts"],
 )
-app.add_middleware(TracingMiddleware)
 
 for module in (auth, catalog, orders, reports, kitchen, inventory, tables, crm, ai, sync, admin, public, integrations, access, platform, offers, email, taxes, subscription, owner,
                dashboard):

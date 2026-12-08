@@ -157,8 +157,26 @@ export async function requestWithMeta<T = any>(method: string, path: string, opt
     }
   };
 
+  // A server that is waking up or restarting (cloud hosts sleep idle servers) refuses connections for a few
+  // seconds; the browser reports that as a network/CORS failure. Reads are safe to repeat, so retry them
+  // twice before showing "Cannot reach the server". Writes are never repeated here (offline bills use the outbox).
+  const attemptWithRetry = async (): Promise<Response> => {
+    // The device itself is offline: fail at once so the app switches to its offline data without waiting
+    const deviceOffline = typeof navigator !== 'undefined' && (navigator as { onLine?: boolean }).onLine === false;
+    const delays = method.toUpperCase() === 'GET' && !deviceOffline ? [1500, 4000] : [];
+    for (let i = 0; ; i++) {
+      try {
+        return await attempt();
+      } catch (e) {
+        const retryable = e instanceof ApiError && e.code === 'NETWORK' && i < delays.length;
+        if (!retryable) throw e;
+        await new Promise((resolve) => setTimeout(resolve, delays[i]));
+      }
+    }
+  };
+
   const signedIn = auth && !!tokens.getAccessToken();
-  let response = await attempt();
+  let response = await attemptWithRetry();
   let unauthorized = false;
   if (response.status === 401 && signedIn) {
     const refreshed = await refreshOnce();

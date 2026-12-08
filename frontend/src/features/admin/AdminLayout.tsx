@@ -6,7 +6,7 @@
  *  - Phone: compact top bar + bottom tab bar (four items + "More").
  */
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Stack, router, usePathname, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -156,12 +156,16 @@ function SideNav() {
         ) : null}
       </View>
 
-      <View style={{ flex: 1, paddingHorizontal: compact ? 10 : 12, gap: 2, marginTop: 22 }}>
-        {!compact ? <Text variant="caption" color={colors.sidebarMuted} style={{ paddingHorizontal: 12, marginBottom: 4 }}>{t('admin.AdminLayout.manage')} {brand.name.toUpperCase()}</Text> : null}
+      {/* Scrolls on short windows (small laptops, DevTools open) so the items never run under the account area */}
+      <ScrollView style={styles.navScroll} contentContainerStyle={{ paddingHorizontal: compact ? 10 : 12, gap: 2, paddingTop: 22, paddingBottom: 12 }}
+        showsVerticalScrollIndicator={false}>
+        {!compact ? <Text variant="caption" color={colors.sidebarMuted} numberOfLines={1} style={{ paddingHorizontal: 12, marginBottom: 4 }}>{t('admin.AdminLayout.manage')} {brand.name.toUpperCase()}</Text> : null}
         {NAV.map((item) => {
           const isActive = item.key === active;
           return (
             <Pressable key={item.key} onPress={() => go(item)} accessibilityRole="menuitem" accessibilityLabel={item.label} accessibilityState={{ selected: isActive }}
+              // Icon-only sidebar: the label shows as a native tooltip on hover (web)
+              {...(Platform.OS === 'web' && compact ? ({ title: item.label } as object) : {})}
               style={({ hovered }: any) => [
                 styles.sideItem,
                 compact && { justifyContent: 'center', paddingHorizontal: 0 },
@@ -169,14 +173,14 @@ function SideNav() {
                 Platform.OS === 'web' && ({ cursor: 'pointer' } as any),
               ]}>
               <Ionicons name={isActive ? item.iconActive : item.icon} size={20} color={isActive ? colors.sidebarActiveText : colors.sidebarText} />
-              {!compact ? <Text variant="smallStrong" color={isActive ? colors.sidebarActiveText : colors.sidebarText} style={{ flex: 1 }}>{item.label}</Text> : null}
+              {!compact ? <Text variant="smallStrong" color={isActive ? colors.sidebarActiveText : colors.sidebarText} style={{ flex: 1 }} numberOfLines={1}>{item.label}</Text> : null}
               {badges[item.key] ? <NavBadge count={badges[item.key]!} floating={compact} /> : null}
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
 
-      <View style={[styles.prefs, compact && { flexDirection: 'column', alignItems: 'center', paddingHorizontal: 0 }]}>
+      <View style={[styles.prefs, { borderTopColor: colors.sidebarLine }, compact && { flexDirection: 'column', alignItems: 'center', paddingHorizontal: 0 }]}>
         <LanguageMenu tone="sidebar" compact={compact} />
         <ThemeToggle tone="sidebar" compact={compact} />
       </View>
@@ -275,11 +279,12 @@ function BottomNav() {
 }
 
 const styles = StyleSheet.create({
-  side: { height: '100%' },
-  sideHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20 },
+  side: { height: '100%', overflow: 'hidden' },
+  sideHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, flexShrink: 0 },
+  navScroll: { flex: 1, minHeight: 0 },
   sideItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 10 },
-  prefs: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', paddingHorizontal: 16, paddingTop: 10 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, marginTop: 6, borderTopWidth: 1 },
+  prefs: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, flexShrink: 0 },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, marginTop: 6, borderTopWidth: 1, flexShrink: 0 },
   avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   logout: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
