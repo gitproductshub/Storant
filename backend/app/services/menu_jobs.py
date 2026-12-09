@@ -32,8 +32,10 @@ logger = logging.getLogger("tallyko")
 
 JOB_TTL = 6 * 3600
 # Bump when the parser changes, so a re-upload is read again instead of reusing pages read by the old parser
-PARSER_VERSION = 4
+PARSER_VERSION = 6
 PAGE_KEEP_DAYS = 7
+# A PDF whose first pages up to this many are none of them a menu is refused without reading the rest
+PDF_CHECK_PAGES = 3
 MAX_LINES = 3000  # raw OCR lines kept in a result (shown in the review screen); a 100-page PDF has many
 _KEY = "menuscan:{}"
 
@@ -272,6 +274,11 @@ def _new_job(tenant_id: str, kind: str, total: int, label: str) -> Dict[str, Any
         "ocr_pages": 0,
         "result": None,
         "error": None,
+        # NOT_A_MENU when a photo / the PDF isn't a menu; error_reason: no_text | screen | document; error_page
+        "error_code": None,
+        "error_reason": None,
+        "error_page": None,
+        "stage": "checking",  # checking (is it a menu?) | reading
         "cancelled": False,
         "created_at": time.time(),
     }
@@ -294,8 +301,24 @@ def _finish(job_id: str, merged: Dict[str, Any], started: float) -> None:
     )
 
 
+def _not_a_menu(job_id: str, reason: str, page: int, kind: str, started: float) -> None:
+    """Stop the scan: a photo (or the PDF) isn't a menu. The app says so in the owner's language."""
+    job = get_job(job_id) or {}
+    _update(
+        job_id, status="failed", error=menu_ocr.not_a_menu_message(reason, page, kind), error_code="NOT_A_MENU",
+        error_reason=reason, error_page=page, finished_at=time.time(),
+    )
+    logger.info(
+        f"[AI] Menu scan {job_id}: {kind} {page} is not a menu ({reason}), refused after {time.monotonic() - started:.1f}s",
+        extra={"tenant_id": job.get("tenant_id")},
+    )
+
+
 def start_photo_job(tenant_id: str, images: List[Tuple[str, Any]]) -> Dict[str, Any]:
-    """Queue photos for reading: ``[(file_key(raw bytes), menu_ocr.load_image output), ...]``."""
+    """Queue photos for reading: ``[(file_key(raw bytes), menu_ocr.load_image output), ...]``.
+
+    Each photo is first checked from a sample of its lines (about a second); a photo that isn't a menu stops the
+    scan with ``error_code`` NOT_A_MENU before anything else is read."""
     job = _new_job(tenant_id, "photos", len(images), f"{len(images)} photo(s)")
 
     def work(job_id: str) -> None:
@@ -311,8 +334,15 @@ def start_photo_job(tenant_id: str, images: List[Tuple[str, Any]]) -> Dict[str, 
                 results.append(earlier[0])
                 resumed += 1
             else:
-                result = menu_ocr.extract_menu_from_image(image)
-                save_page(tenant_id, key, 1, result, "ocr")
+                _update(job_id, stage="checking")
+                try:
+                    result = menu_ocr.extract_menu_from_image(
+                        image, page=index, on_checked=lambda: _update(job_id, stage="reading")
+                    )
+                except menu_ocr.NotAMenu as exc:
+                    _not_a_menu(job_id, exc.reason, index, "photo", started)
+                    return
+                save_page(tenant_id, key, 1, result, "ocr")  # only menus are kept for a re-upload
                 results.append(result)
             found = sum(len(r["items"]) for r in results)
             _update(job_id, done=index, items_found=found, ocr_pages=index - resumed, resumed=resumed)
@@ -334,9 +364,19 @@ def start_pdf_job(tenant_id: str, data: bytes, filename: str, pages: int) -> Dic
         earlier = load_pages(tenant_id, key)
         results = []
         text_pages = ocr_pages = resumed = 0
-        for number, _total, result, mode in menu_pdf.iter_pages(
+        menu_pages = 0
+        refused: Optional[Tuple[str, int]] = None  # the first page that isn't a menu: (reason, page)
+        for number, total, result, mode in menu_pdf.iter_pages(
             data, should_stop=lambda: _cancelled(job_id), earlier=earlier
         ):
+            if menu_pdf.page_is_menu(result):
+                menu_pages += 1
+            elif refused is None:
+                refused = ((result.get("menu_check") or {}).get("reason") or "document", number)
+            # A PDF whose first pages (a cover, "about us" may come first) hold no menu isn't a menu: stop early
+            if not menu_pages and refused and number >= min(total, PDF_CHECK_PAGES):
+                _not_a_menu(job_id, refused[0], 1, "file", started)
+                return
             results.append(result)
             if mode == "earlier":
                 resumed += 1
@@ -345,9 +385,12 @@ def start_pdf_job(tenant_id: str, data: bytes, filename: str, pages: int) -> Dic
             text_pages += mode == "text"
             ocr_pages += mode == "ocr"
             found = sum(len(r["items"]) for r in results)
-            _update(job_id, done=number, items_found=found, text_pages=text_pages, ocr_pages=ocr_pages, resumed=resumed)
+            _update(job_id, stage="reading" if menu_pages else "checking", done=number, items_found=found, text_pages=text_pages, ocr_pages=ocr_pages, resumed=resumed)
         if _cancelled(job_id):
             _update(job_id, status="cancelled")
+            return
+        if not menu_pages:
+            _not_a_menu(job_id, refused[0] if refused else "document", 1, "file", started)
             return
         _finish(job_id, menu_pdf.merge_pages(results), started)
 
@@ -358,6 +401,9 @@ def start_pdf_job(tenant_id: str, data: bytes, filename: str, pages: int) -> Dic
 
 def public_view(job: Dict[str, Any]) -> Dict[str, Any]:
     """What the app sees (no tenant id)."""
-    view = {k: job.get(k) for k in ("id", "kind", "label", "status", "done", "total", "items_found", "resumed", "text_pages", "ocr_pages", "result", "error")}
+    view = {k: job.get(k) for k in (
+        "id", "kind", "label", "status", "stage", "done", "total", "items_found", "resumed", "text_pages", "ocr_pages",
+        "result", "error", "error_code", "error_reason", "error_page",
+    )}
     view["queue_position"] = queue_position(job["id"]) if job.get("status") == "queued" else 0
     return view

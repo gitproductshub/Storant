@@ -635,3 +635,99 @@ def test_pdf_sub_headings_notes_and_taglines_are_not_dishes():
     assert items["Veg. Sizzler"]["category"] == "Sizzler & Pasta"
     assert items["Hangover Burger"]["category"] == "Burger"
     assert not result["warnings"]
+
+
+def test_rupee_sign_misread_by_ocr_is_still_a_price():
+    """The OCR model has no "₹": it reads it as a CJK character or "#" stuck to the number."""
+    result = parse_menu([
+        box("STARTERS", 50, 20),
+        box("Dal Makhani", 50, 70), box("天210", 500, 70),
+        box("Butter Naan #45", 50, 110),
+        box("Malai Kofta 沃230", 50, 150),
+        box("Paneer Tikka ±240", 50, 190),  # a compressed (JPEG) photo
+        box("Tomato Soup R90", 50, 230),
+    ], 800)
+    items = items_by_name(result)
+    assert {n: i["price"] for n, i in items.items()} == {
+        "Dal Makhani": 210.0, "Butter Naan": 45.0, "Malai Kofta": 230.0, "Paneer Tikka": 240.0, "Tomato Soup": 90.0,
+    }
+
+
+def test_two_columns_close_together_are_two_columns():
+    """"Tomato Soup ... ₹90   Tandoori Roti ... ₹20": the gap between the columns is only ~2.5% of the page."""
+    from app.services.menu_ocr import merge_results
+
+    rows = [("Soups", None, "Breads", None), ("Tomato Soup", "90", "Tandoori Roti", "20"),
+            ("Sweet Corn Soup", "100", "Butter Naan", "45"), ("Manchow Soup", "110", "Lachha Paratha", "55"),
+            ("Main Course", None, "Beverages", None), ("Dal Makhani", "210", "Masala Chai", "30"),
+            ("Kadai Paneer", "260", "Sweet Lassi", "70")]
+    results = [box("HIGHWAY DHABA", 790, 10, w=340, h=34)]
+    y = 100
+    for left, lp, right, rp in rows:
+        results.append(box(left, 57, y) if lp else box(left, 57, y + 4, h=36))
+        if lp:
+            results.append(box(lp, 935 - len(lp) * CHAR_W, y))
+        results.append(box(right, 987, y))
+        if rp:
+            results.append(box(rp, 1865 - len(rp) * CHAR_W, y))
+        y += 40
+    merged = merge_results([parse_menu(results, 1920)])
+    sections = {}
+    for item in merged["items"]:
+        sections.setdefault(item["category"], []).append((item["name"], item["price"]))
+    assert sections == {
+        "Soups": [("Tomato Soup", 90.0), ("Sweet Corn Soup", 100.0), ("Manchow Soup", 110.0)],
+        "Main Course": [("Dal Makhani", 210.0), ("Kadai Paneer", 260.0)],
+        "Breads": [("Tandoori Roti", 20.0), ("Butter Naan", 45.0), ("Lachha Paratha", 55.0)],
+        "Beverages": [("Masala Chai", 30.0), ("Sweet Lassi", 70.0)],
+    }
+
+
+def test_a_menu_without_headings_is_grouped_into_sections():
+    from app.services.menu_ocr import merge_results
+
+    dishes = [("Tomato Soup", "90"), ("Paneer Butter Masala", "240"), ("Butter Naan", "45"), ("Dal Tadka", "180"),
+              ("Butter Chapati", "25"), ("Manchow Soup", "110"), ("Jeera Rice", "120"), ("Gulab Jamun", "60")]
+    results = [box("SHARMA DA DHABA", 200, 10, h=40)]
+    for k, (name, price) in enumerate(dishes):
+        results += [box(name, 50, 80 + 40 * k), box(price, 600, 80 + 40 * k)]
+    merged = merge_results([parse_menu(results, 800)])
+    assert [(i["category"], i["name"]) for i in merged["items"]] == [
+        ("Soups", "Tomato Soup"), ("Soups", "Manchow Soup"),
+        ("Main Course", "Paneer Butter Masala"), ("Main Course", "Dal Tadka"),
+        ("Breads", "Butter Naan"), ("Breads", "Butter Chapati"),
+        ("Rice & Biryani", "Jeera Rice"), ("Desserts", "Gulab Jamun"),
+    ]
+    assert merged["categories"] == ["Soups", "Main Course", "Breads", "Rice & Biryani", "Desserts"]
+
+
+def test_a_dish_whose_price_was_not_read_is_not_a_heading():
+    """"Masala Chai ₹30" after a gap, its price missed by the OCR: still a dish (price to fill in), and the drinks below
+    it are Beverages, not a section called "Masala Chai"."""
+    from app.services.menu_ocr import merge_results
+
+    result = parse_menu([
+        box("Jeera Rice", 50, 40), box("₹120", 600, 40),
+        box("Veg Biryani", 50, 74), box("₹190", 600, 74),
+        box("Masala Chai", 50, 136),
+        box("Sweet Lassi", 50, 170), box("₹70", 600, 170),
+        box("Cold Coffee", 50, 204), box("₹90", 600, 204),
+    ], 800)
+    items = items_by_name(merge_results([result]))
+    assert items["Masala Chai"]["price"] is None
+    assert {n: i["category"] for n, i in items.items()} == {
+        "Jeera Rice": "Rice & Biryani", "Veg Biryani": "Rice & Biryani",
+        "Masala Chai": "Beverages", "Sweet Lassi": "Beverages", "Cold Coffee": "Beverages",
+    }
+
+
+def test_a_section_heading_in_capitals_is_still_a_heading():
+    result = parse_menu([
+        box("Jeera Rice", 50, 40), box("₹120", 600, 40),
+        box("PANEER", 50, 100),
+        box("Kadai Paneer", 50, 134), box("₹260", 600, 134),
+        box("Paneer Butter Masala", 50, 168), box("₹280", 600, 168),
+    ], 800)
+    items = items_by_name(result)
+    assert "PANEER" not in items and "Paneer" not in items
+    assert items["Kadai Paneer"]["category"] == items["Paneer Butter Masala"]["category"] != items["Jeera Rice"]["category"]

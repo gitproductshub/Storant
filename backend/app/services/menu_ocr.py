@@ -24,6 +24,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageOps
 
+from app.services.menu_categories import is_dish_name, is_section_name
+
 logger = logging.getLogger("tallyko")
 
 try:  # iPhone photos are HEIC; pillow-heif plugs a HEIF decoder into Pillow.
@@ -88,7 +90,31 @@ def load_image(data: bytes) -> Image.Image:
         raise MenuImageError("Image resolution is too large.")
     except Exception:
         raise MenuImageError("Image file is corrupt or truncated.")
-    return preprocess_image(img)
+    digital = is_digital_image(img)
+    out = preprocess_image(img)
+    out.info[DIGITAL_KEY] = digital
+    return out
+
+
+# ``Image.info`` key set by ``load_image``: the picture was made on a screen (screenshot, exported design), not
+# taken with a camera. ``menu_check`` is stricter with app-like words on such pictures.
+DIGITAL_KEY = "tallyko_digital"
+
+
+def is_digital_image(img: Image.Image) -> bool:
+    """A screenshot or an image made on a computer, rather than a camera photo: no camera in its EXIF and large
+    areas of exactly one colour (a camera's sensor noise never gives that)."""
+    try:
+        exif = img.getexif()
+        if exif.get(0x010F) or exif.get(0x0110):  # camera Make / Model
+            return False
+    except Exception:
+        pass
+    sample = img.convert("RGB")
+    sample.thumbnail((240, 240), Image.NEAREST)  # nearest: keeps the exact pixel colours
+    colours = sample.getcolors(maxcolors=sample.width * sample.height) or []
+    top = sum(count for count, _ in sorted(colours, reverse=True)[:3])
+    return top >= 0.35 * sample.width * sample.height
 
 
 def preprocess_image(img: Image.Image) -> Image.Image:
@@ -126,28 +152,168 @@ _engine_lock = threading.Lock()
 _infer_lock = threading.Lock()
 
 
+def cpu_budget() -> int:
+    """CPUs this process may really use: the container's CPU quota (cgroup v2 / v1), else the CPU count.
+
+    onnxruntime starts one busy-waiting thread per core it sees. In a container limited to a fraction of a CPU
+    (free hosting tiers) it still sees every core of the host, and those threads spend the whole quota waiting on
+    each other: a menu photo then took minutes instead of seconds.
+    """
+    import os
+
+    count = os.cpu_count() or 1
+    try:
+        count = min(count, len(os.sched_getaffinity(0)))
+    except (AttributeError, OSError):
+        pass
+    quota: Optional[float] = None
+    try:
+        with open("/sys/fs/cgroup/cpu.max") as fh:  # cgroup v2: "100000 100000" or "max 100000"
+            q, period = fh.read().split()[:2]
+            if q != "max":
+                quota = int(q) / int(period)
+    except (OSError, ValueError):
+        try:
+            with open("/sys/fs/cgroup/cpu/cpu.cfs_quota_us") as fq, open("/sys/fs/cgroup/cpu/cpu.cfs_period_us") as fp:
+                q_us, p_us = int(fq.read()), int(fp.read())
+                if q_us > 0 and p_us > 0:
+                    quota = q_us / p_us
+        except (OSError, ValueError):
+            pass
+    if quota is not None:
+        count = min(count, max(1, math.ceil(quota)))
+    return max(1, count)
+
+
 def _get_engine():
     global _engine
     if _engine is None:
         with _engine_lock:
             if _engine is None:
+                import rapidocr_onnxruntime.utils as rapid_utils
                 from rapidocr_onnxruntime import RapidOCR
 
-                logger.info("[AI] Loading RapidOCR engine")
-                _engine = RapidOCR()
+                threads = cpu_budget()
+                make_options = rapid_utils.SessionOptions
+
+                def session_options():
+                    # RapidOCR 1.2 builds its onnxruntime sessions itself: size their thread pools to the CPUs we
+                    # really have, and let idle threads sleep instead of spinning (see cpu_budget)
+                    opts = make_options()
+                    opts.intra_op_num_threads = threads
+                    opts.inter_op_num_threads = 1
+                    opts.add_session_config_entry("session.intra_op.allow_spinning", "0" if threads <= 2 else "1")
+                    return opts
+
+                rapid_utils.SessionOptions = session_options
+                try:
+                    logger.info(f"[AI] Loading RapidOCR engine ({threads} thread(s))")
+                    # No text-direction classifier: photos are turned upright from their EXIF data and PDF pages are
+                    # upright; it cost ~30% of every read. (RapidOCR 1.2 ignores use_cls=False passed per call, so
+                    # it is switched off here, when the engine is built.)
+                    _engine = RapidOCR(use_angle_cls=False)
+                finally:
+                    rapid_utils.SessionOptions = make_options
     return _engine
+
+
+# A line wider than this many times its height is read only in part for the menu check (``PageReader.sample``)
+SAMPLE_MAX_RATIO = 12
+
+
+class PageReader:
+    """OCR of one image in two steps: find every line of text (fast), then read the lines.
+
+    The lines can be read a few at a time, so a sample is enough to tell whether the picture is a menu at all
+    (``menu_check``) before reading the rest; nothing is read twice.
+    """
+
+    def __init__(self, img: Image.Image):
+        import numpy as np
+
+        self.engine = _get_engine()
+        self.array = np.asarray(img)
+        h, w = self.array.shape[:2]
+        self.boxes: List[Any] = []
+        self._read: Dict[int, Tuple[str, float]] = {}
+        self._whole = h <= self.engine.min_height or w / max(h, 1) > self.engine.width_height_ratio
+        if self._whole:  # a strip of one line: RapidOCR reads it without the detector
+            self.boxes = list(self.engine.get_boxes_img_without_det(self.array, h, w)[0])
+            return
+        with _infer_lock:
+            found, _elapse = self.engine.text_detector(self.array)
+        if found is not None and len(found):
+            self.boxes = list(self.engine.sorted_boxes(found))
+
+    def read(self, indexes: Sequence[int]) -> None:
+        todo = [i for i in indexes if i not in self._read and 0 <= i < len(self.boxes)]
+        if not todo:
+            return
+        if self._whole:
+            crops = [self.array]
+        else:
+            crops = self.engine.get_crop_img_list(self.array, [self.boxes[i] for i in todo])
+        with _infer_lock:
+            texts, _elapse = self.engine.text_recognizer(crops)
+        for i, (text, score) in zip(todo, texts):
+            self._read[i] = (text, float(score))
+
+    def sample(self, limit: int) -> List[list]:
+        """Read up to ``limit`` lines spread over the whole picture; returns them like ``results``.
+
+        A long line (a paragraph of a letter) is read only up to about 12 characters' width here: enough to
+        judge it, and reading time grows with a line's length. Such a line is read again in full by ``results``.
+        """
+        import numpy as np
+
+        n = len(self.boxes)
+        step = max(1.0, n / max(limit, 1))
+        picks = sorted({min(n - 1, int(k * step)) for k in range(min(limit, n))})
+        if self._whole:
+            self.read(picks)
+            return self._results(picks)
+        short, cut = [], {}
+        for i in picks:
+            box = np.asarray(self.boxes[i], dtype=np.float32)
+            width = float(np.linalg.norm(box[1] - box[0]))
+            height = max(float(np.linalg.norm(box[3] - box[0])), 1.0)
+            if width <= SAMPLE_MAX_RATIO * height:
+                short.append(i)
+            else:
+                f = SAMPLE_MAX_RATIO * height / width
+                cut[i] = np.array([box[0], box[0] + (box[1] - box[0]) * f, box[3] + (box[2] - box[3]) * f, box[3]], dtype=np.float32)
+        self.read(short)
+        if cut:
+            crops = self.engine.get_crop_img_list(self.array, list(cut.values()))
+            with _infer_lock:
+                texts, _elapse = self.engine.text_recognizer(crops)
+            partial = dict(zip(cut, ((t, float(sc)) for t, sc in texts)))
+        else:
+            partial = {}
+        out = []
+        for i in picks:
+            text, score = self._read.get(i) or partial.get(i) or ("", 0.0)
+            if text and score >= self.engine.text_score:
+                out.append([self.boxes[i].tolist(), text, score])
+        return out
+
+    def results(self) -> List[list]:
+        """Every line: RapidOCR's ``[[box, text, score], ...]``, low-confidence reads left out."""
+        self.read(range(len(self.boxes)))
+        return self._results(range(len(self.boxes)))
+
+    def _results(self, indexes: Sequence[int]) -> List[list]:
+        out = []
+        for i in indexes:
+            text, score = self._read.get(i, ("", 0.0))
+            if text and score >= self.engine.text_score:
+                out.append([self.boxes[i].tolist(), text, score])
+        return out
 
 
 def run_ocr(img: Image.Image) -> List[list]:
     """Run OCR on an RGB image. Returns RapidOCR's ``[[box, text, score], ...]`` (empty list if no text)."""
-    import numpy as np
-
-    engine = _get_engine()
-    with _infer_lock:
-        # No text-direction classifier: photos are already turned upright from their EXIF data, and skipping it
-        # reads a menu page ~30% faster with the same result (matters on small 0.1-CPU servers).
-        result, _elapse = engine(np.asarray(img), use_cls=False)
-    return list(result or [])
+    return PageReader(img).results()
 
 
 def warm_up() -> bool:
@@ -171,9 +337,54 @@ def warm_up() -> bool:
     return True
 
 
-def extract_menu_from_image(img: Image.Image) -> Dict[str, Any]:
-    """OCR + parse one preprocessed image (blocking; call from a threadpool)."""
-    return parse_menu(run_ocr(img), img.width)
+class NotAMenu(ValueError):
+    """The picture isn't a menu (``menu_check``). ``reason``: no_text | screen | document."""
+
+    def __init__(self, reason: str, page: int = 1):
+        self.reason = reason
+        self.page = page
+        super().__init__(not_a_menu_message(reason, page))
+
+
+def not_a_menu_message(reason: str, page: int = 1, kind: str = "photo") -> str:
+    """English text for a refused upload (logs, older app builds; the app shows its own text per ``reason``).
+    ``kind``: photo | file (a PDF)."""
+    what = "This PDF" if kind == "file" else f"Photo {page}" if page > 1 else "This photo"
+    upload = "Upload your menu's PDF or photos of the printed menu." if kind == "file" else "Upload a photo of a printed menu."
+    if reason == "no_text":
+        return f"{what} has no menu writing on it. {upload}"
+    if reason == "screen":
+        return f"{what} looks like a screenshot of an app or website, not a menu. {upload}"
+    return f"{what} doesn't look like a menu (no dishes with prices). {upload}"
+
+
+def extract_menu_from_image(
+    img: Image.Image, check: bool = True, on_checked: Optional[Any] = None, page: int = 1
+) -> Dict[str, Any]:
+    """OCR + parse one preprocessed image (blocking; call from a threadpool).
+
+    ``check``: refuse a picture that isn't a menu (raises ``NotAMenu``): first from a sample of its lines, before
+    reading the rest (``menu_check``), then from the whole page. ``on_checked()`` is called once the sample says
+    it's worth reading, so a progress display can move on from "checking".
+    """
+    from app.services import menu_check
+
+    reader = PageReader(img)
+    digital = bool(img.info.get(DIGITAL_KEY))
+    if check:
+        quick = menu_check.judge(reader.sample(menu_check.SAMPLE_LINES), total_lines=len(reader.boxes), digital=digital)
+        logger.info(f"[AI] Menu check (sample): {quick.describe()}")
+        if not quick.is_menu:
+            raise NotAMenu(quick.reason, page)
+        if on_checked:
+            on_checked()
+    result = parse_menu(reader.results(), img.width)
+    if check:
+        full = menu_check.judge_result(result, digital=digital)
+        logger.info(f"[AI] Menu check (page): {full.describe()}")
+        if not full.is_menu:
+            raise NotAMenu(full.reason, page)
+    return result
 
 
 # --------------------------------------------------------------------------------------------
@@ -341,8 +552,15 @@ def _parse_price_value(token: str) -> Optional[float]:
     return round(value, 2)
 
 
+# The OCR model (trained on Chinese + Latin text) has no "₹": it reads the sign as a CJK character or "#" stuck to
+# the price ("Dal Makhani 天210", "#45"), and in a compressed photo as "±240" or "R90". Such a mark right before a
+# number is the rupee sign.
+_RUPEE_MISREAD_RE = re.compile(r"(?<![A-Za-z0-9])[⺀-鿿豈-﫿＀-￯#±¥$€R](?=\s?\d)")
+
+
 def _normalize_text(text: str) -> str:
     t = text.replace(" ", " ")
+    t = _RUPEE_MISREAD_RE.sub(_CUR_MARK, t)
     t = _THOUSANDS_RE.sub(r"\1\2", t)
     t = _CURRENCY_SUFFIX_RE.sub(" ", t)
     t = _CURRENCY_PREFIX_RE.sub(f" {_CUR_MARK} ", t)
@@ -512,7 +730,9 @@ def _split_columns(boxes: List[_Box], image_width: Optional[float], strict: bool
         coverage.append(running)
 
     allowed = max(2, int(0.08 * len(boxes)))  # titles/full-width headings may straddle the gutter
-    min_gap = max(1.5 * med_h, 0.03 * (image_width or span))
+    # Two columns of dishes can sit close: "... ₹90   Tandoori Roti" with a gap of ~2.5% of the page. Splitting a
+    # dish from its price is still prevented below (the right part must start with names, not prices).
+    min_gap = max(1.5 * med_h, 0.02 * (image_width or span))
     gutters: List[float] = []
     i = 0
     while i < span:
@@ -859,7 +1079,8 @@ def parse_menu(
                 and nxt.kind in ("priced", "labels")
                 and _looks_like_heading(row.name)
                 # A size header ("Regular  Patiyala") comes right under a section heading, never under a dish
-                and (nxt.kind == "labels" or _has_heading_signal(row, prev, stats))
+                and (nxt.kind == "labels" or _has_heading_signal(row, prev, stats) or is_section_name(row.name))
+                and not (nxt.kind == "priced" and _missed_price(row, stats, exact, section_active))
             ):
                 category = row.name  # heading: a text row followed by priced rows
                 labels = []
@@ -1166,6 +1387,18 @@ def _attach_option_rows(rows: List[_Row]) -> List[_Row]:
     return rows
 
 
+def _missed_price(row: "_Row", stats: Dict[str, Any], exact: bool, section_active: bool) -> bool:
+    """A dish whose price the OCR didn't read ("Masala Chai" over the other drinks, after a gap): same size as the
+    dishes, not in capitals, named like a dish. Not a heading, so the dishes below keep their own section."""
+    return (
+        not exact
+        and section_active
+        and row.h < 1.15 * stats["item_h"]
+        and not _is_all_caps(row.raw)
+        and is_dish_name(row.name)
+    )
+
+
 def _is_price_note(row: _Row, prev: Optional[_Row], stats: Dict[str, Any]) -> bool:
     """A priced line in small print under a dish, its price away from the price column: a note
     ("Boondi / Mix veg / Pineapple raita — from ₹90"), not a dish. In a PDF every price is read, so a number
@@ -1316,7 +1549,10 @@ def merge_results(results: List[Dict[str, Any]]) -> Dict[str, Any]:
         items.extend(res["items"])
         lines.extend(res["lines"])
         warnings.extend(f"Image {n}: {w}" if multi else w for w in res["warnings"])
-    items = _apply_veg_marks(_dedupe(items), lines)
+    from app.services.menu_categories import assign_categories
+
+    # Every dish in a sensible section (from the menu's headings and the dish names), listed section by section
+    items = assign_categories(_apply_veg_marks(_dedupe(items), lines))
     categories: List[str] = []
     for item in items:
         if item["category"] and item["category"] not in categories:

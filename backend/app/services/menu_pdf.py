@@ -17,7 +17,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 from PIL import Image
 
-from app.services import menu_ocr
+from app.services import menu_check, menu_ocr
 
 logger = logging.getLogger("tallyko")
 
@@ -280,16 +280,38 @@ def read_page(
         if letters >= MIN_TEXT_LETTERS:
             result = menu_ocr.parse_menu(boxes, width, exact=True)
             if not _needs_ocr(result, junk):
-                return result, "text"
+                return _judged(result), "text"
+            verdict = menu_check.judge_result(result)
+            if not junk and verdict.reason in (menu_check.DOCUMENT, menu_check.SCREEN):
+                # Plainly a letter / an app page (no dishes, running text): not worth reading again as a picture
+                return _judged(result), "text"
             img = menu_ocr.preprocess_image(_render(page))
             mixed = menu_ocr.parse_menu(_with_ocr(boxes, img, width), width, exact=True)
             if _priced(mixed) > _priced(result):
-                return mixed, "ocr"
-            return result, "text"
+                return _judged(mixed), "ocr"
+            return _judged(result), "text"
         img = menu_ocr.preprocess_image(_render(page))
     finally:
         page.close()
-    return menu_ocr.extract_menu_from_image(img), "ocr"
+    try:
+        # A scanned page is checked from a sample of its lines first: a page that isn't a menu isn't read fully
+        return _judged(menu_ocr.extract_menu_from_image(img, page=index + 1)), "ocr"
+    except menu_ocr.NotAMenu as exc:
+        return {**_EMPTY, "menu_check": {"kind": menu_check.NOT_MENU, "reason": exc.reason}}, "ocr"
+
+
+_EMPTY: Dict[str, Any] = {"items": [], "categories": [], "lines": [], "warnings": []}
+
+
+def _judged(result: Dict[str, Any]) -> Dict[str, Any]:
+    """The page's result with ``menu_check``: is this page a menu (cover pages and "about us" pages aren't)."""
+    verdict = menu_check.judge_result(result)
+    return {**result, "menu_check": {"kind": verdict.kind, "reason": verdict.reason}}
+
+
+def page_is_menu(result: Dict[str, Any]) -> bool:
+    check = result.get("menu_check") or {}
+    return check.get("kind") != menu_check.NOT_MENU
 
 
 def iter_pages(
@@ -333,6 +355,8 @@ def merge_pages(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     its category: items at the top of a page before any heading belong to the last heading of the page before."""
     carried: Optional[str] = None
     fixed: List[Dict[str, Any]] = []
+    # Pages that aren't menu pages (a letter, a photo with a caption) add no dishes
+    results = [res if page_is_menu(res) else {**res, "items": [], "warnings": []} for res in results]
     for res in results:
         items = []
         for item in res["items"]:

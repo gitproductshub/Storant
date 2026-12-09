@@ -81,7 +81,12 @@ async def _extract(request: Request, files: List[UploadFile], current_user: Toke
     results = []
     for index, image in enumerate(images, start=1):
         try:
-            results.append(await run_in_threadpool(menu_ocr.extract_menu_from_image, image))
+            results.append(await run_in_threadpool(menu_ocr.extract_menu_from_image, image, True, None, index))
+        except menu_ocr.NotAMenu as exc:
+            logger.info(f"[AI] Menu photo {index} refused: not a menu ({exc.reason})", extra=log_extra)
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail={
+                "code": "NOT_A_MENU", "message": str(exc), "details": {"reason": exc.reason, "page": exc.page},
+            })
         except Exception:
             logger.exception(f"[AI] OCR failed on image {index}", extra=log_extra)
             raise HTTPException(

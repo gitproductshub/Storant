@@ -258,3 +258,129 @@ def test_ocr_warm_up_loads_the_engine_before_the_first_scan():
     assert settings.OCR_WARMUP is True
     assert menu_ocr.warm_up() is True
     assert menu_ocr._engine is not None
+
+
+# ---- Background scans (POST /ai/menu/jobs): a picture that isn't a menu is refused at once ----------------------
+
+JOBS_URL = "/api/v1/ai/menu/jobs"
+
+
+def render_app_screenshot() -> bytes:
+    """A dark app screen like the one owners tried: sidebar, buttons, a progress card. PNG, no camera."""
+    img = Image.new("RGB", (1600, 900), (20, 18, 28))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, 300, 900), fill=(29, 26, 40))
+    small, big = _font("regular", 24), _font("bold", 40)
+    side = ["Online orders", "Kitchen", "Menu & items", "Inventory", "Customers", "Offers & rewards", "Reports",
+            "Owner's watch", "Settings", "Development access", "Rajesh Sharma", "Online"]
+    for k, label in enumerate(side):
+        d.text((30, 40 + 62 * k), label, font=small, fill=(235, 235, 235))
+    d.text((380, 40), "Scan menu photo", font=big, fill=(240, 240, 240))
+    d.text((380, 100), "Large menus and scanned pages can take a few minutes", font=small, fill=(200, 200, 200))
+    for k, label in enumerate(["Photos", "Reading", "Review", "Done"]):
+        d.text((380 + 200 * k, 160), label, font=small, fill=(200, 200, 200))
+    d.rectangle((600, 240, 1300, 760), fill=(29, 26, 40))
+    for k, label in enumerate(["Reading your menu...", "Reading names and prices...", "0 photos / 1 - 0 items found - 0:59",
+                               "You can leave this screen and use the app.", "Keep using the app", "Cancel"]):
+        d.text((640, 280 + 70 * k), label, font=small, fill=(235, 235, 235))
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def render_picture_without_text() -> bytes:
+    img = Image.new("RGB", (1200, 900), (120, 160, 90))
+    d = ImageDraw.Draw(img)
+    d.ellipse((300, 200, 900, 700), fill=(220, 140, 40))
+    d.ellipse((450, 350, 750, 550), fill=(250, 230, 160))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=90)
+    return buf.getvalue()
+
+
+@pytest.fixture
+def _jobs_without_db(monkeypatch):
+    """The scan worker keeps pages in memory only in these tests (its own DB connection isn't the test DB)."""
+    from app.services import menu_jobs
+
+    monkeypatch.setattr(menu_jobs, "_db", lambda fn: None)
+
+
+async def _wait_for_job(client, headers, job_id, timeout=240):
+    import asyncio
+    import time
+
+    started = time.monotonic()
+    while time.monotonic() - started < timeout:
+        resp = await client.get(f"{JOBS_URL}/{job_id}", headers=headers)
+        assert resp.status_code == 200, resp.text
+        job = resp.json()
+        if job["status"] not in ("queued", "running"):
+            return job, time.monotonic() - started
+        await asyncio.sleep(0.2)
+    raise AssertionError("menu scan did not finish")
+
+
+@pytest.mark.asyncio
+async def test_app_screenshot_is_refused_as_not_a_menu(client, tenant_a, _jobs_without_db):
+    from app.services import menu_ocr
+
+    menu_ocr.warm_up()
+    headers = _headers(tenant_a)
+    resp = await client.post(JOBS_URL, headers=headers, files=[("files", ("screen.png", render_app_screenshot(), "image/png"))])
+    assert resp.status_code == 202, resp.text
+    job, seconds = await _wait_for_job(client, headers, resp.json()["id"])
+    assert job["status"] == "failed", job
+    assert (job["error_code"], job["error_reason"], job["error_page"]) == ("NOT_A_MENU", "screen", 1)
+    assert "screenshot" in job["error"]
+    assert job["result"] is None and job["items_found"] == 0
+    # Refused from a sample of the text, before the whole picture is read (about a second on a normal server;
+    # the bound is loose for busy test machines)
+    assert seconds < 60, seconds
+
+
+@pytest.mark.asyncio
+async def test_photo_without_writing_is_refused(client, tenant_a, _jobs_without_db):
+    headers = _headers(tenant_a)
+    resp = await client.post(JOBS_URL, headers=headers, files=[("files", ("food.jpg", render_picture_without_text(), "image/jpeg"))])
+    assert resp.status_code == 202, resp.text
+    job, _ = await _wait_for_job(client, headers, resp.json()["id"])
+    assert (job["status"], job["error_code"], job["error_reason"]) == ("failed", "NOT_A_MENU", "no_text")
+
+
+@pytest.mark.asyncio
+async def test_second_photo_that_is_not_a_menu_is_named(client, tenant_a, _jobs_without_db):
+    headers = _headers(tenant_a)
+    resp = await client.post(JOBS_URL, headers=headers, files=[
+        ("files", ("menu.png", render_menu(), "image/png")),
+        ("files", ("screen.png", render_app_screenshot(), "image/png")),
+    ])
+    assert resp.status_code == 202, resp.text
+    job, _ = await _wait_for_job(client, headers, resp.json()["id"])
+    assert (job["status"], job["error_code"], job["error_page"]) == ("failed", "NOT_A_MENU", 2)
+    assert job["error"].startswith("Photo 2 ")
+
+
+@pytest.mark.asyncio
+async def test_menu_photo_scan_groups_items_by_category(client, tenant_a, _jobs_without_db):
+    headers = _headers(tenant_a)
+    resp = await client.post(JOBS_URL, headers=headers, files=[("files", ("menu.png", render_menu(), "image/png"))])
+    assert resp.status_code == 202, resp.text
+    job, _ = await _wait_for_job(client, headers, resp.json()["id"])
+    assert job["status"] == "done", job
+    assert job["error_code"] is None
+    items = job["result"]["items"]
+    assert [_norm(c) for c in job["result"]["categories"]] == ["starters", "maincourse"]
+    # Section by section, each dish under its section
+    cats = [_norm(i["category"]) for i in items]
+    assert cats == sorted(cats, key=["starters", "maincourse"].index)
+    assert _norm(_by_name(items)["butternaan"]["category"]) == "maincourse"  # the menu's own section wins
+
+
+@pytest.mark.asyncio
+async def test_legacy_extract_refuses_a_screenshot_with_a_code(client, tenant_a):
+    resp = await client.post(EXTRACT_URL, headers=_headers(tenant_a), files=[("files", ("screen.png", render_app_screenshot(), "image/png"))])
+    assert resp.status_code == 422, resp.text
+    error = resp.json()["error"]
+    assert error["code"] == "NOT_A_MENU"
+    assert error["details"] == {"reason": "screen", "page": 1}

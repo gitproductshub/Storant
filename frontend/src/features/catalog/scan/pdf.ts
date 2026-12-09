@@ -62,11 +62,48 @@ export function scanFraction(job: Pick<MenuScanJob, 'status' | 'done' | 'total'>
 }
 
 export class ScanFailed extends Error {
-  constructor(message: string, readonly expired = false) {
+  constructor(
+    message: string,
+    readonly expired = false,
+    /** NOT_A_MENU when the server refused the photo / PDF as not a menu */
+    readonly code: string | null = null,
+    readonly reason: string | null = null,
+    /** Which photo (1-based) */
+    readonly page: number | null = null,
+  ) {
     super(message);
   }
 }
 
+export interface NotAMenu { reason: 'no_text' | 'screen' | 'document'; page: number | null }
+
+/** The scan stopped because a photo (or the PDF) isn't a menu: why, and which photo. Null for any other failure. */
+export function notAMenu(e: unknown): NotAMenu | null {
+  let reason: string | null | undefined;
+  let page: number | null | undefined;
+  if (e instanceof ScanFailed && e.code === 'NOT_A_MENU') {
+    reason = e.reason;
+    page = e.page;
+  } else if (e instanceof ApiError && e.code === 'NOT_A_MENU') { // older single-request endpoint
+    const d = (e.details ?? {}) as { reason?: string; page?: number };
+    reason = d.reason;
+    page = d.page;
+  } else {
+    return null;
+  }
+  const known = reason === 'no_text' || reason === 'screen' ? reason : 'document';
+  return { reason: known, page: page ?? null };
+}
+
+/** "This looks like a screenshot of an app, not a menu…" in the owner's language. */
+export function notAMenuText(info: NotAMenu, isPdf: boolean, photoCount = 1): string {
+  if (isPdf) return t(`catalog.scan_check.pdf_${info.reason}`);
+  if (photoCount > 1 && info.page) return t(`catalog.scan_check.photo_n_${info.reason}`, { n: info.page });
+  return t(`catalog.scan_check.photo_${info.reason}`);
+}
+
+/** Polls quickly at first, so a photo that isn't a menu is reported within a second or two. */
+const FIRST_POLLS_MS = [700, 700, 1000, 1000, 1500];
 const POLL_MS = 2000;
 const MAX_POLL_FAILURES = 10; // ~20 s of a server that's restarting or a phone between networks
 
@@ -81,9 +118,10 @@ export async function waitForScan(
 ): Promise<MenuScanResult | null> {
   let job = first;
   let failures = 0;
+  let polls = 0;
   onProgress(job);
   while (job.status === 'queued' || job.status === 'running') {
-    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    await new Promise((resolve) => setTimeout(resolve, FIRST_POLLS_MS[polls++] ?? POLL_MS));
     if (stopped()) return null;
     try {
       job = await catalogApi.menuScan(job.id);
@@ -99,5 +137,5 @@ export async function waitForScan(
   }
   if (job.status === 'done' && job.result) return job.result;
   if (job.status === 'cancelled') return null;
-  throw new ScanFailed(job.error || t('catalog.scan_pdf.could_not_read'));
+  throw new ScanFailed(job.error || t('catalog.scan_pdf.could_not_read'), false, job.error_code ?? null, job.error_reason ?? null, job.error_page ?? null);
 }

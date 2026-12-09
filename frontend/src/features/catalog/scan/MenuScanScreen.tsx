@@ -15,7 +15,7 @@ import { syncNow, useNet } from '@/lib/sync';
 import { NoAccess } from '../components';
 import { kitchenDefault, normName, plural } from '../utils';
 import { MAX_PHOTOS, PickError, buildMenuForm, pickPhotos, preparePhoto, releasePhoto, type MenuPhoto, type PickSource } from './photos';
-import { MAX_PDF_PAGES, ScanFailed, buildPdfForm, pickPdf, scanFraction, type MenuPdf } from './pdf';
+import { MAX_PDF_PAGES, ScanFailed, buildPdfForm, notAMenu, notAMenuText, pickPdf, scanFraction, type MenuPdf } from './pdf';
 import {
   cancelMenuScan, clearMenuScan, retryMenuScan, scanOwnsPhoto, scanStage, startMenuScan, useMenuScan,
   type MenuScanState,
@@ -60,6 +60,8 @@ function MenuScanFlow() {
   const reviewedResult = useRef<MenuScanResult | null>(null);
   const [preparing, setPreparing] = useState(0);
   const [error, setError] = useState<ScanError | null>(null);
+  // A "not a menu" answer the owner has acted on (removed or changed the photos): stop showing it
+  const [handled, setHandled] = useState<unknown>(null);
   const [scan, setScan] = useState<MenuScanResult | null>(null);
   const [rows, setRows] = useState<ReviewRow[]>([]);
   const [options, setOptions] = useState<ImportOptions>(() => ({
@@ -110,6 +112,19 @@ function MenuScanFlow() {
     setStep('review');
   }, [bg.phase, bg.result, step, existingNames, existingCategories]);
 
+  // A photo (or the PDF) isn't a menu: mark it in red, so the owner removes it and adds a menu photo instead
+  useEffect(() => {
+    const info = bg.phase === 'failed' ? notAMenu(bg.error) : null;
+    if (!info) return;
+    const mark = tr('catalog.scan_check.mark');
+    if (bg.source?.kind === 'pdf') {
+      setPdf((p) => (p && !p.error ? { ...p, error: mark } : p));
+      return;
+    }
+    const index = (info.page ?? 1) - 1;
+    setPhotos((list) => list.map((p, i) => (i === index && !p.error ? { ...p, error: mark } : p)));
+  }, [bg.phase, bg.error, bg.source]);
+
   // Don't lose a reviewed list to an accidental back press
   const unsaved = step === 'review' && rows.length > 0 && !importing;
   useEffect(() => {
@@ -130,6 +145,7 @@ function MenuScanFlow() {
       // One source at a time: a PDF replaces any photos
       photos.forEach((p) => releasePhoto(p));
       setPhotos([]);
+      actOnRefusal();
       setPdf(picked);
     } catch (e) {
       toast.error(errorMessage(e, tr('catalog.scan_pdf.could_not_open')));
@@ -150,6 +166,7 @@ function MenuScanFlow() {
         prepared.push(await preparePhoto(assets[i]!, photos.length + i));
         setPreparing(assets.length - i - 1);
       }
+      actOnRefusal();
       setPhotos((list) => [...list, ...prepared].slice(0, MAX_PHOTOS));
     } catch (e) {
       if (e instanceof PickError) setError({ title: tr('catalog.scan_MenuScanScreen.permission_needed'), message: e.message, icon: 'lock-closed-outline' });
@@ -159,11 +176,17 @@ function MenuScanFlow() {
     }
   };
 
-  const removePhoto = (key: string) => setPhotos((list) => {
-    const gone = list.find((p) => p.key === key);
-    if (gone) releasePhoto(gone);
-    return list.filter((p) => p.key !== key);
-  });
+  // Removing or adding a photo / file answers a "not a menu" refusal
+  const actOnRefusal = () => { if (bg.phase === 'failed' && notAMenu(bg.error)) setHandled(bg.error); };
+
+  const removePhoto = (key: string) => {
+    actOnRefusal();
+    setPhotos((list) => {
+      const gone = list.find((p) => p.key === key);
+      if (gone) releasePhoto(gone);
+      return list.filter((p) => p.key !== key);
+    });
+  };
 
   const canRead = pdf ? !pdf.error : photos.length > 0 && !photos.some((p) => p.error);
 
@@ -260,8 +283,9 @@ function MenuScanFlow() {
   }[busy ? 'reading' : step];
 
   const shownStep: Step = busy ? 'reading' : step;
-  const shownError = error ?? (bg.phase === 'failed' ? describeError(bg.error) : null);
-  const canTryAgain = canRead || (bg.phase === 'failed' && bg.canRetry);
+  const refused = bg.phase === 'failed' && notAMenu(bg.error) !== null && handled !== bg.error; // sending the same file again won't help
+  const shownError = error ?? (bg.phase === 'failed' && handled !== bg.error ? describeError(bg.error, bg.source) : null);
+  const canTryAgain = canRead || (bg.phase === 'failed' && bg.canRetry && !refused);
 
   return (
     <Screen
@@ -297,7 +321,7 @@ function MenuScanFlow() {
                       {pdf.error ?? (pdf.size == null ? 'PDF' : pdf.size < 1024 * 1024 ? `${Math.max(1, Math.round(pdf.size / 1024))} KB` : `${(pdf.size / 1024 / 1024).toFixed(1)} MB`)}
                     </Text>
                   </View>
-                  <IconButton icon="close" size="sm" variant="secondary" accessibilityLabel={tr('catalog.scan_pdf.remove_pdf')} onPress={() => setPdf(null)} />
+                  <IconButton icon="close" size="sm" variant="secondary" accessibilityLabel={tr('catalog.scan_pdf.remove_pdf')} onPress={() => { actOnRefusal(); setPdf(null); }} />
                 </View>
                 <Text variant="small" tone="subtle">{tr('catalog.scan_pdf.pdf_hint', { pages: MAX_PDF_PAGES })}</Text>
               </Card>
@@ -393,7 +417,15 @@ function importErrorMessage(e: unknown, added: number, total: number): string {
   return tr('catalog.scan_import.stopped_error', { reason: errorMessage(e) });
 }
 
-function describeError(e: unknown): ScanError {
+function describeError(e: unknown, source?: { kind: 'pdf' | 'photos'; count: number } | null): ScanError {
+  const notMenu = notAMenu(e);
+  if (notMenu) {
+    return {
+      title: tr('catalog.scan_check.not_a_menu_title'),
+      message: notAMenuText(notMenu, source?.kind === 'pdf', source?.count ?? 1),
+      icon: notMenu.reason === 'screen' ? 'phone-portrait-outline' : 'image-outline',
+    };
+  }
   if (e instanceof ScanFailed) {
     return { title: tr('catalog.scan_MenuScanScreen.could_not_read_the_menu'), message: e.message, icon: e.expired ? 'time-outline' : 'alert-circle-outline' };
   }

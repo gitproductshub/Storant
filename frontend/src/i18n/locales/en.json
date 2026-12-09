@@ -1814,7 +1814,9 @@
       "items_already_on_your_menu_are_skipped": ". Items already on your menu are skipped.",
       "tick_the_items_you_want_to_add": "Tick the items you want to add.",
       "import_plural": "Import {{plural}}",
-      "import": "Import"
+      "import": "Import",
+      "no_category": "No category",
+      "category_group": "{{name}} · {{n}}"
     },
     "scan_photos": {
       "camera_permission_is_needed_to_photograph": "Camera permission is needed to photograph the menu.",
@@ -1865,6 +1867,20 @@
       "free_to_leave": "You can leave this screen, use any other part of the app, or even close it. The menu keeps being read in the background, and we will tell you when it is ready.",
       "keep_using_app": "Keep using the app",
       "leave_review_message": "Your changes on this list will be lost. The menu that was read stays ready: open it again from the card at the bottom of the screen."
+    },
+    "scan_check": {
+      "checking": "Checking that this is a menu…",
+      "not_a_menu_title": "This isn't a menu",
+      "mark": "Not a menu — remove it",
+      "photo_no_text": "We found no menu writing in this photo. Upload a clear photo of a printed menu.",
+      "photo_screen": "This looks like a screenshot of an app or website, not a menu. Upload a photo of a printed menu.",
+      "photo_document": "This photo doesn't look like a menu: we found no dishes with prices. Upload a photo of a printed menu.",
+      "photo_n_no_text": "Photo {{n}} has no menu writing on it. Remove it and upload a photo of a printed menu.",
+      "photo_n_screen": "Photo {{n}} looks like a screenshot of an app or website, not a menu. Remove it and upload a photo of a printed menu.",
+      "photo_n_document": "Photo {{n}} doesn't look like a menu: no dishes with prices. Remove it and upload a photo of a printed menu.",
+      "pdf_no_text": "We found no menu writing in this PDF. Upload your menu's PDF or photos of the printed menu.",
+      "pdf_screen": "This PDF looks like screenshots of an app or website, not a menu. Upload your menu's PDF or photos of the printed menu.",
+      "pdf_document": "This PDF doesn't look like a menu: we found no dishes with prices. Upload your menu's PDF or photos of the printed menu."
     }
   },
   "customers": {

@@ -191,8 +191,9 @@ Docs: `docs/diagrams/` holds Mermaid (`mermaid/*.mmd`, rendered SVGs) and draw.i
 ## Known gaps (verify before relying on these; remove when fixed)
 
 1. Aggregator auto-ingest needs Swiggy/Zomato partner approval; manual entry + signed webhook are what exists.
-2. OCR reads Latin script only (no Hindi/Devanagari); handwritten boards are poor. On a 0.1-CPU free server one photo /
-   scanned PDF page takes minutes (menu scans run as background jobs, so nothing times out, but a long scanned PDF is slow).
+2. OCR reads Latin script only (no Hindi/Devanagari); handwritten boards are poor; it sometimes reads `₹90` as `590`
+   (fix it in the review). OCR is CPU-bound: ~2–3 s a page on 8 cores, ~20–25 s at 0.25 CPU (measured), slower on a
+   0.1-CPU free server (menu scans run as background jobs, so nothing times out, but a long scanned PDF is slow).
 3. Native Bluetooth printing is untested on physical printers in this environment (unit-tested byte output only). `react-native-bluetooth-classic` is an RC on the RN legacy-module interop layer.
 4. Session revocation of a single device is checked in Redis (fails open if Redis is down); whole-business sign-outs use the session version and always apply.
 5. Dedicated-DB tenants: no provisioning or per-tenant migration loop yet.

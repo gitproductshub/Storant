@@ -405,6 +405,12 @@ export interface MenuScanJob {
   queue_position: number;
   result: MenuScanResult | null;
   error: string | null;
+  /** checking = a sample of the photo's text is read to tell whether it is a menu at all (about a second) */
+  stage?: 'checking' | 'reading';
+  /** NOT_A_MENU: a photo / the PDF isn't a menu (error_reason no_text | screen | document; error_page = which photo) */
+  error_code?: string | null;
+  error_reason?: 'no_text' | 'screen' | 'document' | null;
+  error_page?: number | null;
 }
 
 export interface SyncPullResponse {

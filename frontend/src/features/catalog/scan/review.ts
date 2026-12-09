@@ -44,7 +44,7 @@ export function rowsFromScan(items: MenuScanItem[], existingNames: Set<string>, 
     if (!t) return '';
     return known.get(categoryKey(t)) ?? tidyCategory(t);
   };
-  return items.map((it) => {
+  const rows = items.map((it) => {
     const name = (it.name ?? '').trim();
     const key = normName(name);
     const existing = existingNames.has(key);
@@ -64,6 +64,19 @@ export function rowsFromScan(items: MenuScanItem[], existingNames: Set<string>, 
       existing,
     };
   });
+  return groupByCategory(rows);
+}
+
+/** Rows section by section: categories in the order they first appear, rows in menu order within one, rows
+ * without a category last. (The server already sends them so; this also joins spellings merged above.) */
+export function groupByCategory<T extends { category: string }>(rows: T[]): T[] {
+  const order = new Map<string, number>();
+  for (const r of rows) {
+    const k = categoryKey(r.category);
+    if (k && !order.has(k)) order.set(k, order.size);
+  }
+  const rank = (r: T) => order.get(categoryKey(r.category)) ?? order.size;
+  return rows.map((r, i) => ({ r, i })).sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i).map((x) => x.r);
 }
 
 export function blankRow(category = ''): ReviewRow {

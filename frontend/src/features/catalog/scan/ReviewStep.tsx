@@ -7,7 +7,7 @@ import { Button, Card, Chip, Input, SwitchRow, Text, toast } from '@/components/
 import { promptTop } from '../dialogs';
 import { Checkbox, ChoiceChips, Collapsible, Field } from '../components';
 import { GST_RATES, normName, plural, trimRate } from '../utils';
-import { LOW_CONFIDENCE, blankRow, duplicateKeys, rowProblems, type ReviewRow } from './review';
+import { LOW_CONFIDENCE, blankRow, categoryKey, duplicateKeys, rowProblems, type ReviewRow } from './review';
 import { ReviewHeader, ReviewRowItem } from './ReviewRowItem';
 import { t } from '@/i18n';
 
@@ -70,6 +70,13 @@ export function ReviewStep({ rows, setRows, scan, settings, options, setOptions,
     setRows((list) => list.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   }, [setRows]);
   const onRemove = useCallback((key: string) => setRows((list) => list.filter((r) => r.key !== key)), [setRows]);
+
+  // How many shown rows each category has (for the section headers between them)
+  const groupCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of visible) counts.set(categoryKey(r.category), (counts.get(categoryKey(r.category)) ?? 0) + 1);
+    return counts;
+  }, [visible]);
 
   const visibleKeys = new Set(visible.map((r) => r.key));
   const visibleSelected = visible.filter((r) => r.include).length;
@@ -178,19 +185,32 @@ export function ReviewStep({ rows, setRows, scan, settings, options, setOptions,
               </View>
             </View>
           ) : (
-            visible.map((r, i) => (
-              <ReviewRowItem
-                key={r.key}
-                row={r}
-                index={i}
-                wide={isWide}
-                symbol={symbol}
-                showVeg={food && options.applyVeg}
-                duplicate={r.include && dups.has(normName(r.name))}
-                onChange={onChange}
-                onRemove={onRemove}
-              />
-            ))
+            visible.map((r, i) => {
+              const group = categoryKey(r.category);
+              const startsGroup = i === 0 || categoryKey(visible[i - 1]!.category) !== group;
+              return (
+                <React.Fragment key={r.key}>
+                  {startsGroup ? (
+                    <View style={[styles.group, { backgroundColor: colors.surfaceSunken, borderBottomColor: colors.border }]} testID="scan-category-group">
+                      <Ionicons name="folder-open-outline" size={15} color={colors.textMuted} />
+                      <Text variant="smallStrong" tone="muted" numberOfLines={1}>
+                        {t('catalog.scan_ReviewStep.category_group', { name: r.category.trim() || t('catalog.scan_ReviewStep.no_category'), n: groupCounts.get(group) ?? 0 })}
+                      </Text>
+                    </View>
+                  ) : null}
+                  <ReviewRowItem
+                    row={r}
+                    index={i}
+                    wide={isWide}
+                    symbol={symbol}
+                    showVeg={food && options.applyVeg}
+                    duplicate={r.include && dups.has(normName(r.name))}
+                    onChange={onChange}
+                    onRemove={onRemove}
+                  />
+                </React.Fragment>
+              );
+            })
           )}
           <View style={{ padding: 12 }}>
             <Button title={t('catalog.scan_ReviewStep.add_another_item')} icon="add" variant="ghost" onPress={addRow} />
@@ -246,6 +266,7 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, borderBottomWidth: 1, flexWrap: 'wrap' },
   bulk: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center', flexShrink: 1, maxWidth: '100%' },
   raw: { borderRadius: 10, padding: 12, gap: 2 },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 1 },
   mono: { fontFamily: 'monospace' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderRadius: 14, marginBottom: 8 },
 });

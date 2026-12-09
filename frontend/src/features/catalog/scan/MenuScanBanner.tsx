@@ -14,6 +14,7 @@ import { errorMessage } from '@/api/client';
 import { can, useAuth, useRole } from '@/store/auth';
 import { t } from '@/i18n';
 import { cancelMenuScan, clearMenuScan, hideMenuScanBanner, restoreMenuScan, retryMenuScan, scanStage, useMenuScan } from './scanStore';
+import { notAMenu, notAMenuText } from './pdf';
 
 export const SCAN_ROUTE = '/menu/scan';
 
@@ -41,17 +42,20 @@ function Banner() {
   const open = () => router.push(SCAN_ROUTE as Href);
 
   const working = phase === 'uploading' || phase === 'reading';
+  const notMenu = phase === 'failed' ? notAMenu(error) : null;
   const tone = phase === 'failed' ? colors.danger : phase === 'ready' ? colors.successText : colors.primary;
   const title = working
     ? t('catalog.scan_bg.reading_title', { name: source?.label ?? '' })
     : phase === 'ready'
       ? t('catalog.scan_bg.ready_title')
-      : t('catalog.scan_bg.failed_title');
+      : notMenu ? t('catalog.scan_check.not_a_menu_title') : t('catalog.scan_bg.failed_title');
   const detail = working
     ? `${scanStage({ phase, job })}${job ? ` · ${t('catalog.scan_pdf.items_found', { n: job.items_found })}` : ''}`
     : phase === 'ready' && result
       ? t('catalog.scan_bg.ready_detail', { items: result.items.length, categories: result.categories.length })
-      : errorMessage(error, t('catalog.scan_pdf.could_not_read'));
+      : notMenu
+        ? notAMenuText(notMenu, source?.kind === 'pdf', source?.count ?? 1)
+        : errorMessage(error, t('catalog.scan_pdf.could_not_read'));
   const progress = working && job && job.total ? Math.min(0.97, job.done / job.total) : null;
 
   return (
@@ -94,7 +98,7 @@ function Banner() {
           ) : (
             <>
               <Button title={t('catalog.scan_bg.view')} size="sm" variant="ghost" onPress={open} />
-              {canRetry ? <Button title={t('common.try_again')} size="sm" icon="refresh" onPress={retryMenuScan} /> : null}
+              {canRetry && !notMenu ? <Button title={t('common.try_again')} size="sm" icon="refresh" onPress={retryMenuScan} /> : null}
             </>
           )}
         </View>

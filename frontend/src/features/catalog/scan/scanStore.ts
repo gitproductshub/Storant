@@ -231,6 +231,7 @@ export function scanStage(state: Pick<MenuScanState, 'phase' | 'job'>): string {
   const job = state.job;
   if (state.phase === 'uploading' || !job) return t('catalog.scan_pdf.uploading');
   if (job.status === 'queued' && job.queue_position > 0) return t('catalog.scan_pdf.waiting_in_line', { n: job.queue_position });
+  if (job.stage === 'checking' && job.done === 0) return t('catalog.scan_check.checking');
   if (job.total > 1) return t('catalog.scan_pdf.reading_page_of', { page: Math.min(job.done + 1, job.total), total: job.total });
   return t('catalog.scan_pdf.reading_names_and_prices');
 }
